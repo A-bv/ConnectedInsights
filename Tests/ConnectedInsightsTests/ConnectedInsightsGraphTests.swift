@@ -769,6 +769,40 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertTrue(client.requestedURLs[1].contains("limit=40"))
     }
 
+    func testGateway_searchHashtagWithoutLimit_requestsTwentyFiveTopMedia() async throws {
+        // The default the app relies on lives in the ConnectedInsightsGatewayProtocol extension,
+        // which is a separate 25 from InstagramHashtagRepository's own default. Exercise the public
+        // no-argument overload end to end and assert the top_media request carries limit=25, so the
+        // two defaults cannot drift apart unnoticed.
+        let client = FakeInstagramGraphClient(responses: [
+            .success(#"{"data":[{"id":"17841562498105353"}]}"#.data(using: .utf8)!),
+            .success(#"{"data":[]}"#.data(using: .utf8)!)
+        ])
+        let repository = InstagramHashtagRepository(
+            credentialsProvider: FakeInstagramGraphCredentialsProvider(
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            endpointBuilder: InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion),
+            client: client
+        )
+        let sut = ConnectedInsightsGateway(
+            settings: FakeConnectedInsightsSettings(
+                isCorrectSetup: true,
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            hashtagProvider: repository,
+            profileProvider: FakeProfileProvider(),
+            discoveryProvider: FakeDiscoveryProvider()
+        )
+
+        _ = try await sut.searchHashtag(searchedHashtag: "travel")
+
+        XCTAssertEqual(client.requestedURLs.count, 2)
+        XCTAssertTrue(client.requestedURLs[1].contains("limit=25"))
+    }
+
     func testHashtagRepository_whenHashtagNotFound_returnsEmptyResultWithoutError() async throws {
         // The hashtag search decodes fine but matches nothing — that's "no results", not an
         // error, so no media lookup follows and an empty list is returned.

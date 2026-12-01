@@ -79,8 +79,24 @@ final class MetaLiveTests: XCTestCase {
             client: InstagramGraphClient(apiGraphVersion: version)
         )
 
-        let media = try await repository.searchHashtag(searchedHashtag: hashtag)
+        // Exercise the public gateway path the app uses (the no-argument overload), so this covers
+        // the default of 25 end to end rather than only the repository.
+        let gateway = await ConnectedInsightsGateway(
+            settings: LiveConnectedInsightsSettings(),
+            hashtagProvider: repository,
+            profileProvider: LiveUnavailableProfileProvider(),
+            discoveryProvider: LiveUnavailableDiscoveryProvider()
+        )
+
+        let media = try await gateway.searchHashtag(searchedHashtag: hashtag)
         XCTAssertFalse(media.isEmpty, "Expected hashtag search to return at least one media item.")
+        // The default fetches up to 25, so a high-volume hashtag must return more than the old
+        // fixed 5. Meta can return fewer than the limit, so this asserts "more than 5", not 25.
+        XCTAssertGreaterThan(
+            media.count, 5,
+            "Expected the default of 25 to return more than the old fixed 5 for high-volume #\(hashtag)."
+        )
+        print("[MetaLive] hashtag #\(hashtag): \(media.count) posts via the gateway default")
     }
 
     func testBusinessDiscoveryAgainstMeta() async throws {
@@ -199,4 +215,24 @@ private struct InstagramBusinessAccount: Decodable {
 private struct StaticInstagramGraphCredentialsProvider: InstagramGraphCredentialsProviding {
     let facebookToken: String?
     let instagramBusinessAccountId: String?
+}
+
+// Minimal collaborators so the live hashtag test can run through the public gateway. The gateway's
+// hashtag path reads neither of these; they only satisfy the initializer.
+private final class LiveConnectedInsightsSettings: ConnectedInsightsSettingsProtocol, @unchecked Sendable {
+    var isCorrectSetup = true
+    var facebookToken: String?
+    var instagramBusinessAccountId: String?
+}
+
+private struct LiveUnavailableProfileProvider: ProfileDataProviding {
+    func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
+        throw InstagramGraphServiceError.emptyResponse
+    }
+}
+
+private struct LiveUnavailableDiscoveryProvider: BusinessDiscoveryProviding {
+    func businessDiscovery(account: String) async throws -> Profile {
+        throw InstagramGraphServiceError.emptyResponse
+    }
 }
