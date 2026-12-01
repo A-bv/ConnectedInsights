@@ -73,7 +73,7 @@ struct KeychainStore: KeychainStoring {
 ///
 /// The Facebook token and Instagram business-account id are bearer credentials, so they live in
 /// the Keychain rather than `UserDefaults`. The non-sensitive `isCorrectSetup` flag stays in
-/// `UserDefaults`. Credentials previously persisted in `UserDefaults` (versions ≤ 3.0.2) are
+/// `UserDefaults`. Credentials previously persisted in `UserDefaults` (versions ≤ 3.0.3) are
 /// migrated into the Keychain on first use so existing users are not logged out.
 final class KeychainConnectedInsightsSettings: ConnectedInsightsSettingsProtocol, @unchecked Sendable {
     private enum Key {

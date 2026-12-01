@@ -111,7 +111,7 @@ do {
 ## Credentials & security
 `setup(facebookToken:)` stores the Meta token and the resolved Instagram business-account id in the **Keychain** — accessible only after first unlock, and never synced to iCloud or included in device backups (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). They survive app restarts, so `setup` only needs to run once after login.
 
-- **Migration.** Credentials persisted in `UserDefaults` by versions ≤ 3.0.2 are moved into the Keychain automatically on first use. The plaintext copy is removed only after the Keychain write is confirmed by read-back, so a failed write never destroys the credential — migration retries on the next launch.
+- **Migration.** Credentials persisted in `UserDefaults` by versions ≤ 3.0.3 are moved into the Keychain automatically on first use. The plaintext copy is removed only after the Keychain write is confirmed by read-back, so a failed write never destroys the credential — migration retries on the next launch.
 - **Bring your own store.** To keep the token entirely in your own storage, inject an `InstagramGraphAccessTokenProviding` via `ConnectedInsightsGateway(tokenProvider:)`; the package then never persists the token itself.
 - **Logging.** Requests are logged via `OSLog` with `access_token` values redacted.
 - **macOS note.** Keychain access requires the app to be signed with the appropriate data-protection / Keychain Sharing entitlement. Validate credential persistence in a signed build before shipping.
