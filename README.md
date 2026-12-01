@@ -64,7 +64,7 @@ case .needsSetup(let error):
 }
 ```
 
-`loadProfileForAnalytics(mediaLimit:)` caps how many recent media items are returned; pass `nil` (or use the no-argument `loadProfileForAnalytics()` overload) for all available media. `searchHashtag(_:)` takes a hashtag **without** the `#` prefix and returns the most recent matching public posts.
+`loadProfileForAnalytics(mediaLimit:)` caps how many recent media items are returned; pass `nil` (or use the no-argument `loadProfileForAnalytics()` overload) for all available media. `searchHashtag(searchedHashtag:)` takes a hashtag **without** the `#` prefix and returns the most recent matching public posts; it fetches 25 top-media posts by default, and `searchHashtag(searchedHashtag:mediaLimit:)` lets you request between 1 and 50. Note that limits near 50 can be rejected with a `graphHTTPError` on very high-volume hashtags, where Meta asks you to reduce the page size.
 
 `businessDiscovery(account:)` returns another public account's `Profile` and recent media (e.g. to compare against a competitor). The handle is accepted with or without a leading `@`; it's validated before use, so a malformed handle throws `InstagramGraphServiceError.invalidAccountUsername` rather than hitting the network. Note Meta's constraint: the queried account must be a Business/Creator account, and **your** connected account must be a **Business** account — `business_discovery` is unavailable to Creator accounts.
 

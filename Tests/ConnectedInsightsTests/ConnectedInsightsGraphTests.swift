@@ -442,6 +442,7 @@ final class ConnectedInsightsGraphTests: XCTestCase {
 
         let url = try XCTUnwrap(sut.hashtagMediaSearchURL(
             hashtagID: "17843819167049166",
+            mediaLimit: 25,
             credentials: credentials
         ))
 
@@ -453,11 +454,43 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertTrue(url.contains("media_url"))
         XCTAssertTrue(url.contains("timestamp"))
         XCTAssertTrue(url.contains("user_id=1789"))
-        // Meta can return "Please reduce the amount of data" for top_media when
-        // caption is requested with larger page sizes on high-volume hashtags.
-        XCTAssertTrue(url.contains("limit=5"))
         // media_product_type is not a valid top_media field in the production Graph API version.
         XCTAssertFalse(url.contains("media_product_type"))
+    }
+
+    func testEndpointBuilder_hashtagMediaURL_carriesRequestedLimit() throws {
+        let sut = InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion)
+        let credentials = InstagramGraphCredentials(
+            facebookToken: "facebook-token",
+            instagramBusinessAccountId: "1789"
+        )
+
+        let url = try XCTUnwrap(sut.hashtagMediaSearchURL(
+            hashtagID: "17843819167049166",
+            mediaLimit: 25,
+            credentials: credentials
+        ))
+
+        XCTAssertTrue(url.contains("limit=25"))
+    }
+
+    func testEndpointBuilder_hashtagMediaURL_keepsLimitWithinGraphRange() throws {
+        let sut = InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion)
+        let credentials = InstagramGraphCredentials(
+            facebookToken: "facebook-token",
+            instagramBusinessAccountId: "1789"
+        )
+
+        // top_media accepts at most 50 per page and at least 1; out-of-range values are held there.
+        let tooHigh = try XCTUnwrap(sut.hashtagMediaSearchURL(
+            hashtagID: "1", mediaLimit: 100, credentials: credentials
+        ))
+        XCTAssertTrue(tooHigh.contains("limit=50"))
+
+        let tooLow = try XCTUnwrap(sut.hashtagMediaSearchURL(
+            hashtagID: "1", mediaLimit: 0, credentials: credentials
+        ))
+        XCTAssertTrue(tooLow.contains("limit=1"))
     }
 
     func testEndpointBuilder_analyticsProfileURL_containsOnlyFieldsUsedByPackTags() throws {
@@ -694,6 +727,46 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertNotNil(firstPost.timestamp)
         let mediaUrl = try XCTUnwrap(firstPost.mediaUrl)
         XCTAssertEqual(mediaUrl.absoluteString, "https://example.com/image.jpg")
+    }
+
+    func testHashtagRepository_defaultsToTwentyFiveMediaPerSearch() async throws {
+        let client = FakeInstagramGraphClient(responses: [
+            .success(#"{"data":[{"id":"17841562498105353"}]}"#.data(using: .utf8)!),
+            .success(#"{"data":[]}"#.data(using: .utf8)!)
+        ])
+        let sut = InstagramHashtagRepository(
+            credentialsProvider: FakeInstagramGraphCredentialsProvider(
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            endpointBuilder: InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion),
+            client: client
+        )
+
+        _ = try await sut.searchHashtag(searchedHashtag: "travel")
+
+        XCTAssertEqual(client.requestedURLs.count, 2)
+        XCTAssertTrue(client.requestedURLs[1].contains("limit=25"))
+    }
+
+    func testHashtagRepository_threadsCustomMediaLimitToTopMedia() async throws {
+        let client = FakeInstagramGraphClient(responses: [
+            .success(#"{"data":[{"id":"17841562498105353"}]}"#.data(using: .utf8)!),
+            .success(#"{"data":[]}"#.data(using: .utf8)!)
+        ])
+        let sut = InstagramHashtagRepository(
+            credentialsProvider: FakeInstagramGraphCredentialsProvider(
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            endpointBuilder: InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion),
+            client: client
+        )
+
+        _ = try await sut.searchHashtag(searchedHashtag: "travel", mediaLimit: 40)
+
+        XCTAssertEqual(client.requestedURLs.count, 2)
+        XCTAssertTrue(client.requestedURLs[1].contains("limit=40"))
     }
 
     func testHashtagRepository_whenHashtagNotFound_returnsEmptyResultWithoutError() async throws {
@@ -1043,7 +1116,7 @@ private final class FakeInstagramGraphClient: InstagramGraphClientProtocol, @unc
 }
 
 private struct FakeHashtagProvider: HashtagSearchProviding {
-    func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost] {
+    func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] {
         return []
     }
 }

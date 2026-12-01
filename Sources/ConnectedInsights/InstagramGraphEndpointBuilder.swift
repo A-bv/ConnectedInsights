@@ -21,9 +21,12 @@ struct InstagramGraphEndpointBuilder: Sendable {
 
     func hashtagMediaSearchURL(
         hashtagID: String,
+        mediaLimit: Int,
         credentials: InstagramGraphCredentials
     ) -> String? {
-        let limit = "5"
+        // top_media accepts up to 50 items per page; keep the value within 1 to 50 so an
+        // out-of-range caller value never produces a Graph API error.
+        let limit = String(min(max(mediaLimit, 1), 50))
         let fields = [
             "caption",
             "comments_count",

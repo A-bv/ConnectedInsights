@@ -31,7 +31,7 @@ public enum ConnectedInsightsAccessState {
 }
 
 protocol HashtagSearchProviding: Sendable {
-    func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost]
+    func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost]
 }
 
 protocol ProfileDataProviding: Sendable {
@@ -83,10 +83,14 @@ public protocol ConnectedInsightsGatewayProtocol {
 
     /// Returns recent public posts for a hashtag.
     ///
-    /// - Parameter searchedHashtag: The hashtag to search, without the `#` prefix.
+    /// - Parameters:
+    ///   - searchedHashtag: The hashtag to search, without the `#` prefix.
+    ///   - mediaLimit: Maximum number of top-media posts to fetch. Clamped to the Graph API's
+    ///     supported range of 1...50. The ``searchHashtag(searchedHashtag:)`` convenience overload
+    ///     uses a default of 25.
     /// - Returns: An array of ``InstagramPost`` values ordered by recency.
     /// - Throws: ``InstagramGraphServiceError``.
-    func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost]
+    func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost]
 
     /// Returns the authenticated account's profile, insights, and recent media.
     ///
@@ -113,6 +117,11 @@ public extension ConnectedInsightsGatewayProtocol {
     /// Convenience overload that loads all available media without a limit.
     func loadProfileForAnalytics() async throws -> Profile {
         try await loadProfileForAnalytics(mediaLimit: nil)
+    }
+
+    /// Convenience overload that fetches the default of 25 top-media posts for the hashtag.
+    func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost] {
+        try await searchHashtag(searchedHashtag: searchedHashtag, mediaLimit: 25)
     }
 }
 
@@ -177,8 +186,8 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
         self.accountResolver = accountResolver
     }
 
-    public func searchHashtag(searchedHashtag: String) async throws -> [InstagramPost] {
-        try await hashtagProvider.searchHashtag(searchedHashtag: searchedHashtag)
+    public func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] {
+        try await hashtagProvider.searchHashtag(searchedHashtag: searchedHashtag, mediaLimit: mediaLimit)
     }
 
     public func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {

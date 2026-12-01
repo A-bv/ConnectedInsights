@@ -10,7 +10,17 @@ All notable changes to this project are documented here. This project adheres to
   live against v27: profile analytics, hashtag search, business discovery, and account resolution
   all decode unchanged.
 
+### Added
+- A `mediaLimit` parameter on `searchHashtag`, threaded through the hashtag repository and the
+  `top_media` endpoint builder, so callers can fetch more than the previous fixed five top posts.
+  The `searchHashtag(searchedHashtag:)` convenience overload now defaults to 25 posts, and the new
+  `searchHashtag(searchedHashtag:mediaLimit:)` accepts 1 to 50.
+
 ### Notes
+- The limit is kept within the Graph API's 1 to 50 range. The default of 25 was validated live
+  against v27 as safe up to and including high-volume hashtags such as `travel`. Limits near 50 can
+  still be rejected with a `graphHTTPError` on very high-volume hashtags, where Meta asks for a
+  smaller page size.
 - Removed the `testExpensiveCaptionProbeAgainstMeta` live probe. It reproduced a v23 `top_media`
   500 at limit 10 with `caption`; on v27 that no longer occurs (25 posts with the full field set
   succeed even for high-volume hashtags), so the probe documented behavior that no longer exists.
