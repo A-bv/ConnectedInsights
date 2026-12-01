@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [4.2.0] - 2026-12-01
+
+### Changed
+- Target Graph API v27 (was v23); the production configuration default is now `v27.0`. Validated
+  live against v27: profile analytics, hashtag search, business discovery, and account resolution
+  all decode unchanged.
+
+### Notes
+- Removed the `testExpensiveCaptionProbeAgainstMeta` live probe. It reproduced a v23 `top_media`
+  500 at limit 10 with `caption`; on v27 that no longer occurs (25 posts with the full field set
+  succeed even for high-volume hashtags), so the probe documented behavior that no longer exists.
+
 ## [4.1.0] - 2026-07-10
 
 ### Added

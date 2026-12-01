@@ -8,7 +8,7 @@ protocol ConnectedInsightsSettingsProtocol: Sendable {
 
 /// Configuration for the Instagram Graph API connection.
 public struct ConnectedInsightsConfiguration: Sendable {
-    /// The Graph API version used in all requests (e.g. `"v23.0"`).
+    /// The Graph API version used in all requests (e.g. `"v27.0"`).
     public var graphAPIVersion: String
 
     /// Creates a configuration with the specified Graph API version string.
@@ -17,5 +17,5 @@ public struct ConnectedInsightsConfiguration: Sendable {
     }
 
     /// The default production configuration targeting the latest supported Graph API version.
-    public static let production = ConnectedInsightsConfiguration(graphAPIVersion: "v23.0")
+    public static let production = ConnectedInsightsConfiguration(graphAPIVersion: "v27.0")
 }

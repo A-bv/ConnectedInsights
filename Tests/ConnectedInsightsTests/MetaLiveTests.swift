@@ -110,41 +110,6 @@ final class MetaLiveTests: XCTestCase {
         print("[MetaLive] business_discovery \(account): followers=\(profile.followersCount ?? -1) recentMedia=\(profile.media?.data.count ?? 0)")
     }
 
-    func testExpensiveCaptionProbeAgainstMeta() async throws {
-        guard environment["META_RUN_EXPENSIVE_CAPTION_PROBE"] == "1" else {
-            throw XCTSkip("Set META_RUN_EXPENSIVE_CAPTION_PROBE=1 to reproduce Meta's caption page-size failure.")
-        }
-
-        let token = try requiredEnvironmentValue("META_GRAPH_TOKEN")
-        let hashtag = testHashtag
-        let version = graphAPIVersion
-        let pageID = try await resolvePageId(token: token, version: version)
-        let instagramBusinessId = try await resolveInstagramBusinessAccountId(
-            token: token,
-            pageID: pageID,
-            version: version
-        )
-        let client = InstagramGraphClient(apiGraphVersion: version)
-        let searchURL = "https://graph.facebook.com/\(version)/ig_hashtag_search?user_id=\(instagramBusinessId)&q=\(hashtag)&access_token=\(token)"
-        let searchData = try await client.fetchGraphData(from: searchURL)
-        let hashtagResponse = try JSONDecoder().decode(HashtagIdResponse.self, from: searchData)
-        let hashtagID = try XCTUnwrap(hashtagResponse.data.first?.id)
-        let fields = "id,caption"
-        let probeURL = "https://graph.facebook.com/\(version)/\(hashtagID)/top_media?fields=\(fields)&user_id=\(instagramBusinessId)&limit=10&access_token=\(token)"
-
-        do {
-            _ = try await client.fetchGraphData(from: probeURL)
-            XCTFail("Expected graphHTTPError with status 500")
-        } catch let error as InstagramGraphServiceError {
-            guard case .graphHTTPError(let statusCode, let body) = error else {
-                XCTFail("Expected graphHTTPError, got \(error)")
-                return
-            }
-            XCTAssertEqual(statusCode, 500)
-            XCTAssertTrue(body.contains("Please reduce the amount of data"))
-        }
-    }
-
     private var graphAPIVersion: String {
         environment["META_GRAPH_VERSION"] ?? ConnectedInsightsConfiguration.production.graphAPIVersion
     }
