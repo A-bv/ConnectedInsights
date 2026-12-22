@@ -23,6 +23,7 @@
 - [Returned types](#returned-types)
 - [Error handling](#error-handling)
 - [Credentials & security](#credentials--security)
+- [Architecture](#architecture)
 - [Testing](#testing)
 - [License](#license)
 
@@ -117,6 +118,45 @@ do {
 - **Bring your own store.** To keep the token entirely in your own storage, inject an `InstagramGraphAccessTokenProviding` via `ConnectedInsightsGateway(tokenProvider:)`; the package then never persists the token itself.
 - **Logging.** Requests are logged via `OSLog` with `access_token` values redacted.
 - **macOS note.** Keychain access requires the app to be signed with the appropriate data-protection / Keychain Sharing entitlement. Validate credential persistence in a signed build before shipping.
+
+## Architecture
+ConnectedInsights is a layered package with one public entry point. Everything else is internal and dependency-injected, so each part is tested with a fake of the layer below.
+
+- **Gateway** is the only public type you call. `ConnectedInsightsGateway` runs setup, reports `accessState()`, and routes each data call to the part that handles it. It is `@MainActor`.
+- **Repositories**, one per capability (hashtag search, profile analytics, business discovery), turn a request into a Graph API call and decode the reply into the typed models.
+- **Endpoint builder** assembles each data-call URL with `URLComponents` and strict percent-encoding of user input.
+- **Client** performs the HTTP request over a `URLSession` seam, and maps HTTP and transport failures to a typed `InstagramGraphServiceError`.
+- **Account resolver** runs during setup only: it finds the Instagram business account linked to a Facebook Page.
+- **Credentials provider** supplies the token and account id for a call, from stored settings or from a token provider the host injects.
+- **Settings** store the token and account id in the Keychain, and migrate a copy left in `UserDefaults` by older versions.
+
+What it does not do: there is no Facebook Login (the host supplies the token), no background refresh, and no paging (one page is read per call). Account-level insights are not requested, so `Profile.insights` is always `nil`; per-post insights are populated.
+
+No third-party dependencies: the package is built on Foundation, Security (Keychain) and OSLog.
+
+<details>
+<summary><b>Architecture alternatives</b></summary>
+
+Why not another shape:
+
+- **One client object** that builds URLs, performs requests and decodes. Here they are split so each is tested alone and neither the Keychain nor `URLSession` leaks into the repositories.
+- **A generic Graph query layer.** Here the surface is three capabilities, so three small repositories read more plainly than a generic query builder.
+- **A protocol per model for mocking.** Here the models are value types with public initializers, so a test builds one directly instead of behind a protocol.
+
+</details>
+
+### Workflow
+1. **Authenticate.** The host performs Facebook Login and hands the token to the *Gateway*.
+   - e.g. `gateway.setup(facebookToken:)`.
+2. **Resolve.** Setup asks the *Account resolver* for the Instagram business account linked to a Page, and stores the id (and the token, unless a provider owns it) through *Settings*.
+   - e.g. `InstagramGraphAccountResolver`, `KeychainConnectedInsightsSettings`.
+3. **Check.** Before a data call the host reads `accessState()`, which confirms the stored credentials are present.
+4. **Build.** A data call goes to its *Repository*, which asks the *Credentials provider* for the token and account id and the *Endpoint builder* for the URL.
+   - e.g. `InstagramHashtagRepository`, `InstagramGraphEndpointBuilder`.
+5. **Fetch.** The *Client* performs the request and returns the bytes, or a typed error.
+   - e.g. `InstagramGraphClient` over `URLSession`.
+6. **Decode.** The repository decodes the bytes into the typed models and returns them to the caller.
+   - e.g. `Profile`, `[InstagramPost]`.
 
 ## Testing
 Unit tests run offline against an in-memory Keychain fake and a stubbed URL session:
