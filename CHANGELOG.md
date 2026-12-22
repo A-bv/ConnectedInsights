@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [4.3.0] - 2026-12-22
 
 ### Fixed
 - Setup no longer writes the Meta token into the Keychain when the host injects a token provider, so
@@ -19,7 +19,7 @@ All notable changes to this project are documented here. This project adheres to
   them for fixtures and test doubles.
 - `Equatable` and `Sendable` conformance on `ConnectedInsightsAccessState` and
   `ConnectedInsightsError`, so a caller can compare the state and pass it off the main actor.
-- An Architecture section in the README.
+- An Architecture section in the README, with a layered diagram (light and dark) under `docs/`.
 
 ### Changed
 - Corrected the README and doc comments to match the code: `searchHashtag` returns `top_media`
