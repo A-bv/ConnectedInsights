@@ -67,44 +67,44 @@
   <rect class="h-c3" x="108" y="381" width="4" height="70" rx="2"/>
   <text class="nm" x="124" y="400">Gateway</text>
   <text class="ds" x="124" y="420">Runs setup and routes each data call.</text>
-  <rect class="pill p-kb" x="124" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="441" textLength="36.5">FILES</text><text class="tn" x="182.5" y="441">NameGateway.swift</text>
+  <rect class="pill p-kb" x="124" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="441" textLength="36.5">FILES</text><text class="tn" x="182.5" y="441">*Gateway.swift</text>
   <rect class="card" x="108" y="538" width="324" height="76" rx="10" filter="url(#sh)"/>
   <rect class="h-c6" x="108" y="541" width="4" height="70" rx="2"/>
   <text class="nm" x="124" y="560">Repositories</text>
   <text class="ds" x="124" y="580">Turn a request into a call and decode the answer.</text>
-  <rect class="pill p-kb" x="124" y="589.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="601" textLength="36.5">FILES</text><text class="tn" x="182.5" y="601">NameRepository.swift</text>
+  <rect class="pill p-kb" x="124" y="589.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="601" textLength="36.5">FILES</text><text class="tn" x="182.5" y="601">*Repository.swift</text>
   <rect class="card" x="108" y="662" width="324" height="76" rx="10" filter="url(#sh)"/>
   <text class="nm" x="124" y="684">Endpoint builder</text>
   <text class="ds" x="124" y="704">Builds the address of each data call.</text>
-  <rect class="pill p-kb" x="124" y="713.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="725" textLength="36.5">FILES</text><text class="tn" x="182.5" y="725">NameEndpointBuilder.swift</text>
+  <rect class="pill p-kb" x="124" y="713.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="725" textLength="36.5">FILES</text><text class="tn" x="182.5" y="725">*EndpointBuilder.swift</text>
   <rect class="card" x="108" y="786" width="324" height="76" rx="10" filter="url(#sh)"/>
   <rect class="h-c1" x="108" y="789" width="4" height="70" rx="2"/>
   <text class="nm" x="124" y="808">Account resolver</text>
   <text class="ds" x="124" y="828">Finds the Instagram account during setup.</text>
-  <rect class="pill p-kb" x="124" y="837.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="849" textLength="36.5">FILES</text><text class="tn" x="182.5" y="849">NameAccountResolver.swift</text>
+  <rect class="pill p-kb" x="124" y="837.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="849" textLength="36.5">FILES</text><text class="tn" x="182.5" y="849">*AccountResolver.swift</text>
   <path class="card" d="M568,390 V476 A162.0,12 0 0 0 892,476 V390 Z" filter="url(#sh)"/>
   <ellipse class="store-top" cx="730.0" cy="390" rx="162.0" ry="12"/>
   <text class="nm" x="584" y="414">Settings</text>
   <text class="ds" x="584" y="434">Keep the token and the account id on the device.</text>
-  <rect class="pill p-kb" x="584" y="443.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="455" textLength="36.5">FILES</text><text class="tn" x="642.5" y="455">NameSettings.swift</text>
+  <rect class="pill p-kb" x="584" y="443.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="455" textLength="36.5">FILES</text><text class="tn" x="642.5" y="455">*Settings.swift</text>
   <rect class="pill p-kp" x="584" y="463.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="475" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="475">Keychain, UserDefaults</text>
   <rect class="card" x="568" y="536" width="324" height="76" rx="10" filter="url(#sh)"/>
   <rect class="h-c4" x="568" y="539" width="4" height="70" rx="2"/>
   <text class="nm" x="584" y="558">Credentials provider</text>
   <text class="ds" x="584" y="578">Gives the token and the account id for a call.</text>
-  <rect class="pill p-kb" x="584" y="587.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="599" textLength="36.5">FILES</text><text class="tn" x="642.5" y="599">NameCredentialsProvider.swift</text>
+  <rect class="pill p-kb" x="584" y="587.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="599" textLength="36.5">FILES</text><text class="tn" x="642.5" y="599">*CredentialsProvider.swift</text>
   <rect class="card" x="568" y="696" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c5" x="568" y="699" width="4" height="90" rx="2"/>
   <text class="nm" x="584" y="718">Client</text>
   <text class="ds" x="584" y="738">Sends a request and returns typed errors.</text>
-  <rect class="pill p-kb" x="584" y="747.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="759" textLength="36.5">FILES</text><text class="tn" x="642.5" y="759">NameClient.swift</text>
+  <rect class="pill p-kb" x="584" y="747.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="759" textLength="36.5">FILES</text><text class="tn" x="642.5" y="759">*Client.swift</text>
   <rect class="pill p-kp" x="584" y="767.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="779" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="779">URLSession</text>
   <rect class="card" x="568" y="876" width="324" height="76" rx="10" filter="url(#sh)"/>
   <text class="nm" x="584" y="898">Graph API</text>
   <text class="ds" x="584" y="918">Provides the data, as JSON over HTTPS.</text>
   <rect class="pill p-kn" x="584" y="927.5" width="71.8" height="16" rx="8"/><text class="k kn" x="591" y="939" textLength="57.8">EXTERNAL</text><text class="tn" x="663.8" y="939">remote server</text>
-  <path class="link c2" d="M270.0,294.0 L270.0,314.0 M270.0,334.0 L270.0,378.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="270.0" cy="294.0" r="3.2"/>
-  <path class="link c3" d="M270.0,454.0 L270.0,474.0 M270.0,494.0 L270.0,538.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="270.0" cy="454.0" r="3.2"/>
+  <path class="link c2" d="M383.4,294.0 L383.4,314.0 M383.4,334.0 L383.4,378.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="383.4" cy="294.0" r="3.2"/>
+  <path class="link c3" d="M383.4,454.0 L383.4,474.0 M383.4,494.0 L383.4,538.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="383.4" cy="454.0" r="3.2"/>
   <path class="link c3" d="M108.0,416.0 C40.0,416.0 57.0,513.0 57.0,610.0 M57.0,630.0 C57.0,727.0 40.0,824.0 108.0,824.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="108.0" cy="416.0" r="3.2"/>
   <path class="link c3" d="M432.0,416.0 C441.0,416.0 441.0,424.5 450.0,424.5 M550.0,424.5 C559.0,424.5 559.0,433.0 568.0,433.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="432.0" cy="416.0" r="3.2"/>
   <path class="link c6" d="M432.0,560.8 C444.0,560.8 444.0,567.4 456.0,567.4 M544.0,567.4 C556.0,567.4 556.0,574.0 568.0,574.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="432.0" cy="560.8" r="3.2"/>
@@ -112,9 +112,9 @@
   <path class="link c6" d="M432.0,595.0 C500.0,595.0 500.0,622.5 500.0,649.9 M500.0,669.9 C500.0,697.3 500.0,724.8 568.0,724.8" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="432.0" cy="595.0" r="3.2"/>
   <path class="link c1" d="M432.0,824.0 C451.5,824.0 451.5,796.0 471.0,796.0 M529.0,796.0 C548.5,796.0 548.5,768.0 568.0,768.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="432.0" cy="824.0" r="3.2"/>
   <path class="link c4" d="M730.0,536.0 L730.0,522.0 M730.0,502.0 L730.0,488.0" marker-end="url(#a-c4)"/><circle class="start h-c4" cx="730.0" cy="536.0" r="3.2"/>
-  <path class="link c5" d="M730.0,792.0 L730.0,812.0 M730.0,832.0 L730.0,876.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="730.0" cy="792.0" r="3.2"/>
-  <text class="lbl t-c2" x="270.0" y="327.6" text-anchor="middle">calls</text>
-  <text class="lbl t-c3" x="270.0" y="487.6" text-anchor="middle">routes a data call</text>
+  <path class="link c5" d="M843.4,792.0 L843.4,812.0 M843.4,832.0 L843.4,876.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="843.4" cy="792.0" r="3.2"/>
+  <text class="lbl t-c2" x="383.4" y="327.6" text-anchor="middle">calls</text>
+  <text class="lbl t-c3" x="383.4" y="487.6" text-anchor="middle">routes a data call</text>
   <rect class="lbl-bg" x="16.0" y="610.0" width="82.0" height="20.0"/><text class="lbl t-c3" x="57.0" y="623.6" text-anchor="middle">asks at setup</text>
   <rect class="lbl-bg" x="450.0" y="415.5" width="100.0" height="18"/><text class="lbl t-c3" x="500.0" y="428.1" text-anchor="middle">saves and reads</text>
   <rect class="lbl-bg" x="456.0" y="558.4" width="88.0" height="18"/><text class="lbl t-c6" x="500.0" y="571.0" text-anchor="middle">asks for them</text>
@@ -122,7 +122,7 @@
   <rect class="lbl-bg" x="474.0" y="649.9" width="52.0" height="20.0"/><text class="lbl t-c6" x="500.0" y="663.5" text-anchor="middle">fetches</text>
   <rect class="lbl-bg" x="471.0" y="787.0" width="58.0" height="18"/><text class="lbl t-c1" x="500.0" y="799.6" text-anchor="middle">fetches</text>
   <text class="lbl t-c4" x="730.0" y="515.6" text-anchor="middle">reads</text>
-  <text class="lbl t-c5" x="730.0" y="825.6" text-anchor="middle">HTTPS</text>
+  <text class="lbl t-c5" x="843.4" y="825.6" text-anchor="middle">HTTPS</text>
   <rect class="band" x="16" y="1002" width="888" height="120" rx="14"/>
   <text class="layer" x="32" y="1024">PLATFORM</text>
   <text class="sub" x="125.6" y="1024">what everything above is written in and runs on</text>
