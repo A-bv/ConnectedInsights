@@ -9,10 +9,10 @@
 
 **The implementation layer between Meta's Instagram Graph API and your app's data.** A small Swift package for Apple apps (iOS/macOS): hand it a valid Meta token and get typed hashtag media and Instagram profile analytics back — skipping the Graph API request-building, pagination fields, and JSON decoding in between.
 
-- **Three calls, one entry point.** `searchHashtag(_:)`, `loadProfileForAnalytics(mediaLimit:)`, and `businessDiscovery(account:)` on a single `ConnectedInsightsGateway`.
-- **Typed results.** `Profile`, `InstagramPost`, and insight metrics — no dictionaries, no manual `CodingKeys`.
-- **Secure by default.** Credentials are stored in the Keychain (not synced, not backed up), or kept entirely in your own store if you prefer.
-- **Diagnostic errors.** Meta HTTP failures and schema drift surface as a typed `InstagramGraphServiceError` that names the failing field.
+- **Three calls, one entry point.** `searchHashtag(searchedHashtag:)`, `loadProfileForAnalytics(mediaLimit:)`, and `businessDiscovery(account:)` on a single `ConnectedInsightsGateway`.
+- **Typed results.** `Profile`, `InstagramPost`, and insight metrics, with public initializers so you can build them in your own tests.
+- **Keychain-backed credentials.** The token and account id are stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (not synced to iCloud, not in device backups), or kept entirely in your own store if you inject a token provider.
+- **Diagnostic errors.** Meta HTTP failures and schema drift surface as a typed `InstagramGraphServiceError` that names the failing type and coding path.
 
 > **ConnectedInsights does not perform Facebook Login.** Your app supplies the Meta token — obtain it with [Facebook Login for iOS](https://developers.facebook.com/docs/facebook-login/ios), or generate one manually for testing via [Live Meta Tests](#live-meta-tests).
 
@@ -35,13 +35,13 @@ The token must carry the `instagram_basic`, `instagram_manage_insights`, and `pa
 Add the package in Xcode (*File ▸ Add Package Dependencies…*) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/A-bv/ConnectedInsights", from: "4.0.0")
+.package(url: "https://github.com/A-bv/ConnectedInsights", from: "4.2.0")
 ```
 
 Then add `"ConnectedInsights"` to your target's dependencies.
 
 ## Usage
-Create one gateway, call `setup` once after the user authenticates, then check `accessState()` before each data call.
+Create one gateway, call `setup` once after the user authenticates, then check `accessState()` before each data call. `ConnectedInsightsGateway` is `@MainActor`, so create it and call it from the main actor (for example a SwiftUI view model marked `@MainActor`, or inside `Task { @MainActor in … }`).
 
 ```swift
 import ConnectedInsights
@@ -64,14 +64,14 @@ case .needsSetup(let error):
 }
 ```
 
-`loadProfileForAnalytics(mediaLimit:)` caps how many recent media items are returned; pass `nil` (or use the no-argument `loadProfileForAnalytics()` overload) for all available media. `searchHashtag(searchedHashtag:)` takes a hashtag **without** the `#` prefix and returns the most recent matching public posts; it fetches 25 top-media posts by default, and `searchHashtag(searchedHashtag:mediaLimit:)` lets you request between 1 and 50. Note that limits near 50 can be rejected with a `graphHTTPError` on very high-volume hashtags, where Meta asks you to reduce the page size.
+`loadProfileForAnalytics(mediaLimit:)` caps how many recent media items are requested; pass `nil` (or use the no-argument `loadProfileForAnalytics()` overload) to request the media edge without an explicit limit. One page is read either way — pagination cursors are not followed. `searchHashtag(searchedHashtag:)` takes a hashtag **without** the `#` prefix and returns the hashtag's top public posts (Meta's `top_media`, ranked by engagement, not by time); it fetches 25 posts by default, and `searchHashtag(searchedHashtag:mediaLimit:)` lets you request between 1 and 50. Limits near 50 can be rejected with a `graphHTTPError` on very high-volume hashtags, where Meta asks you to reduce the page size.
 
 `businessDiscovery(account:)` returns another public account's `Profile` and recent media (e.g. to compare against a competitor). The handle is accepted with or without a leading `@`; it's validated before use, so a malformed handle throws `InstagramGraphServiceError.invalidAccountUsername` rather than hitting the network. Note Meta's constraint: the queried account must be a Business/Creator account, and **your** connected account must be a **Business** account — `business_discovery` is unavailable to Creator accounts.
 
 Call `reset()` to clear stored credentials and force a fresh `setup`.
 
 ## Returned types
-All models are `public`, `Decodable`, and `Hashable`. Optional fields reflect that Meta may omit them depending on the account and requested permissions.
+All models are `public`, `Decodable`, `Hashable`, and `Sendable`, and each has a public initializer so you can build it in your own tests. Optional fields reflect that Meta may omit them depending on the account and requested permissions.
 
 | Type | Key fields |
 | --- | --- |
@@ -83,8 +83,10 @@ All models are `public`, `Decodable`, and `Hashable`. Optional fields reflect th
 
 `loadProfileForAnalytics` returns a `Profile` whose `media.data` holds the recent `InstagramPost`s; `searchHashtag` returns `[InstagramPost]` directly.
 
+Note on insights: per-post insights (reach, views, total interactions) are requested and populated on `InstagramPost.insights`. Account-level insights are **not** requested, so `Profile.insights` is currently always `nil`; the `ProfileInsights` type and the property are reserved for a future release.
+
 ## Error handling
-`setup` and both data calls are `async throws`. Failures surface as a typed `InstagramGraphServiceError`, so you can branch on the cause instead of parsing strings:
+`setup` and the three data calls are `async throws`. Failures surface as a typed `InstagramGraphServiceError`, so you can branch on the cause instead of parsing strings:
 
 ```swift
 do {
@@ -92,7 +94,7 @@ do {
 } catch let error as InstagramGraphServiceError {
     switch error {
     case .graphHTTPError(let statusCode, let body):
-        // Non-2xx from Meta (e.g. an expired token). Access tokens are redacted from `body`.
+        // Non-2xx from Meta (e.g. an expired token). Any access_token=... in the body is redacted.
         print("Graph error \(statusCode): \(body)")
     case .decodingFailed(let type, let body):
         // Meta changed the response schema; `body` names the failing coding path.

@@ -47,7 +47,7 @@ public struct Profile: Hashable, Decodable, Sendable {
     public let username: String?
     /// The website URL listed on the profile.
     public let website: String?
-    /// Aggregated account-level engagement metrics.
+    /// Reserved for account-level insights. Not currently requested, so this is always `nil`.
     public let insights: ProfileInsights?
     /// The account's recent media.
     public let media: Media?

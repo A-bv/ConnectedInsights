@@ -81,21 +81,25 @@ public protocol ConnectedInsightsGatewayProtocol {
     /// Clears all stored credentials, requiring a new ``setup(facebookToken:)`` call.
     func reset()
 
-    /// Returns recent public posts for a hashtag.
+    /// Returns the top public posts for a hashtag (Meta's `top_media`, ranked by engagement).
     ///
     /// - Parameters:
     ///   - searchedHashtag: The hashtag to search, without the `#` prefix.
-    ///   - mediaLimit: Maximum number of top-media posts to fetch. Clamped to the Graph API's
-    ///     supported range of 1...50. The ``searchHashtag(searchedHashtag:)`` convenience overload
-    ///     uses a default of 25.
-    /// - Returns: An array of ``InstagramPost`` values ordered by recency.
+    ///   - mediaLimit: Number of top-media posts to fetch, kept within the Graph API's supported
+    ///     range of 1...50. The ``searchHashtag(searchedHashtag:)`` convenience overload uses a
+    ///     default of 25.
+    /// - Returns: An array of ``InstagramPost`` values. Meta may return fewer than `mediaLimit`.
     /// - Throws: ``InstagramGraphServiceError``.
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost]
 
-    /// Returns the authenticated account's profile, insights, and recent media.
+    /// Returns the authenticated account's profile and recent media (with per-post insights).
     ///
-    /// - Parameter mediaLimit: Maximum number of media items to include. Pass `nil` for all available media.
-    /// - Returns: A ``Profile`` containing follower counts, engagement insights, and recent posts.
+    /// Account-level insights are not requested, so ``Profile/insights`` is always `nil`; per-post
+    /// insights are populated on each ``InstagramPost/insights``.
+    ///
+    /// - Parameter mediaLimit: Maximum number of media items to request. Pass `nil` to request the
+    ///   media edge without an explicit limit. One page is read either way; pagination is not followed.
+    /// - Returns: A ``Profile`` with follower counts and the recent posts in ``Profile/media``.
     /// - Throws: ``InstagramGraphServiceError``.
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile
 
@@ -114,7 +118,7 @@ public protocol ConnectedInsightsGatewayProtocol {
 }
 
 public extension ConnectedInsightsGatewayProtocol {
-    /// Convenience overload that loads all available media without a limit.
+    /// Convenience overload that requests the media edge without an explicit limit (one page).
     func loadProfileForAnalytics() async throws -> Profile {
         try await loadProfileForAnalytics(mediaLimit: nil)
     }
