@@ -14,7 +14,7 @@ protocol KeychainStoring: Sendable {
 /// Stores values as `kSecClassGenericPassword` items, accessible only after first unlock and
 /// never synced to iCloud or included in backups (`...ThisDeviceOnly`).
 struct KeychainStore: KeychainStoring {
-    private static let logger = Logger(subsystem: "InstagramGraph", category: "keychain")
+    private static let logger = Logger(subsystem: "ConnectedInsights", category: "keychain")
 
     let service: String
 

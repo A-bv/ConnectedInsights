@@ -152,7 +152,7 @@ enum InstagramGraphLogRedactor {
 }
 
 enum InstagramGraphLogger {
-    private static let logger = Logger(subsystem: "InstagramGraph", category: "graph")
+    private static let logger = Logger(subsystem: "ConnectedInsights", category: "graph")
 
     static func logRequest(version: String, url: String) {
         logger.debug("Request \(version): \(InstagramGraphLogRedactor.redacted(url))")
