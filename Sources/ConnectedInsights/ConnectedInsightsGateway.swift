@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 
 /// Errors thrown by ``ConnectedInsightsGateway`` when the gateway is not properly configured.
-public enum ConnectedInsightsError: LocalizedError {
+public enum ConnectedInsightsError: LocalizedError, Equatable, Sendable {
     /// ``ConnectedInsightsGatewayProtocol/setup(facebookToken:)`` has not been called successfully yet.
     case setupRequired
     /// No Facebook access token is available in settings or from the token provider.
@@ -23,7 +23,7 @@ public enum ConnectedInsightsError: LocalizedError {
 }
 
 /// Describes whether the gateway is ready to make API calls.
-public enum ConnectedInsightsAccessState {
+public enum ConnectedInsightsAccessState: Equatable, Sendable {
     /// All credentials are in place; data calls can proceed.
     case ready
     /// Setup is incomplete or credentials are missing. The associated error explains why.
