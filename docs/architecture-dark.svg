@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1138" width="920" height="1138" role="img" aria-labelledby="title desc">
+  <title id="title">ConnectedInsights architecture</title>
+  <desc id="desc">How the package is built, one block per layer, with arrows from each part to the parts it uses. The Host app calls the Gateway. The Gateway uses the Account resolver, the Repositories and the Settings. Repositories use the Credentials provider, the Endpoint builder and the Client. The Account resolver uses the Client. The Credentials provider uses the Settings. The Client uses the Graph API.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .band { fill: #f3f5f8; }
+    .card { fill: #ffffff; stroke: #dfe3e8; stroke-width: 1; }
+    .layer { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; letter-spacing: 0.1em; }
+    .sub { font: italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #6e7781; }
+    .nm { font: 600 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .ds { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #424a53; }
+    .k { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+    .kb { fill: #0969da; } .kp { fill: #8250df; } .kg { fill: #1a7f37; } .ko { fill: #bc4c00; } .kn { fill: #6e7781; }
+    .tn { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #59636e; }
+    .lg { font: 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .link { stroke-width: 1.7; fill: none; stroke-linecap: round; }
+    .start { stroke: #ffffff; stroke-width: 1.4; }
+    .go { fill: #1f2328; }
+    .go-t { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #ffffff; letter-spacing: 0.06em; }
+    .pill { fill-opacity: 0.11; }
+    .p-kb { fill: #0969da; } .p-kp { fill: #8250df; } .p-kg { fill: #1a7f37; } .p-ko { fill: #bc4c00; } .p-kn { fill: #8c959f; }
+
+    .dash { stroke-dasharray: 7 3; }
+    .hl { font: 700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .story { font: 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .lbl-bg { fill: #ffffff; }
+    .store-top { fill: #f6f8fa; stroke: #dfe3e8; stroke-width: 1; }
+
+    .bg { fill: #0d1117; }
+    .band { fill: #151b23; }
+    .card { fill: #0d1117; stroke: #3d444d; }
+    .layer { fill: #4493f8; }
+    .sub { fill: #8c959f; }
+    .nm { fill: #f0f6fc; }
+    .ds { fill: #c9d1d9; }
+    .kb { fill: #4493f8; } .kp { fill: #a371f7; } .kg { fill: #3fb950; } .ko { fill: #f0883e; } .kn { fill: #8c959f; }
+    .tn, .lg { fill: #9198a1; }
+    .go { fill: #f0f6fc; }
+    .go-t { fill: #0d1117; }
+    .start { stroke: #0d1117; }
+    .pill { fill-opacity: 0.2; }
+    .p-kb { fill: #4493f8; } .p-kp { fill: #a371f7; } .p-kg { fill: #3fb950; } .p-ko { fill: #f0883e; } .p-kn { fill: #8c959f; }
+
+    .hl { fill: #f0f6fc; } .story { fill: #9198a1; } .lbl-bg { fill: #0d1117; }
+    .store-top { fill: #151b23; stroke: #3d444d; }
+    .link.c1 { stroke: #ff7b72; } .h-c1 { fill: #ff7b72; } .t-c1 { fill: #ff7b72; } .link.c2 { stroke: #b8c34a; } .h-c2 { fill: #b8c34a; } .t-c2 { fill: #b8c34a; } .link.c3 { stroke: #f778ba; } .h-c3 { fill: #f778ba; } .t-c3 { fill: #f778ba; } .link.c4 { stroke: #d29a6a; } .h-c4 { fill: #d29a6a; } .t-c4 { fill: #d29a6a; } .link.c5 { stroke: #a3b1c6; } .h-c5 { fill: #a3b1c6; } .t-c5 { fill: #a3b1c6; } .link.c6 { stroke: #b1a9ff; } .h-c6 { fill: #b1a9ff; } .t-c6 { fill: #b1a9ff; }
+  </style>
+  <defs><marker id="a-c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c2" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c3" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c4" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c5" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c6" d="M0,0 L10,5 L0,10 z"/></marker><filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1f2328" flood-opacity="0.07"/></filter></defs>
+  <rect class="bg" x="0" y="0" width="920" height="1138"/>
+  <text class="hl" x="16" y="38">ConnectedInsights · layered package</text>
+  <text class="story" x="16" y="62">Setup finds the Instagram account and saves it. Each data call goes to a Repository, which builds the address, fetches and decodes.</text>
+  <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the colour of A's card</text>
+  <path class="card" d="M618,94 V103 A13,5 0 0 0 644,103 V94"/><ellipse class="store-top" cx="631" cy="94" rx="13" ry="5"/><text class="lg" x="654" y="102">keeps data</text>
+  <rect class="pill p-kb" x="16.0" y="114.5" width="50.5" height="16" rx="8"/><text class="k kb" x="23.0" y="126" textLength="36.5">FILES</text><text class="lg" x="74.5" y="126">the package's own code</text>
+  <rect class="pill p-kp" x="318.0" y="114.5" width="64.7" height="16" rx="8"/><text class="k kp" x="325.0" y="126" textLength="50.7">LIBRARY</text><text class="lg" x="390.7" y="126">imported code the package calls</text>
+  <rect class="pill p-kn" x="618.0" y="114.5" width="71.8" height="16" rx="8"/><text class="k kn" x="625.0" y="126" textLength="57.8">EXTERNAL</text><text class="lg" x="697.8" y="126">outside the package</text>
+  <rect class="pill p-ko" x="16.0" y="138.5" width="71.8" height="16" rx="8"/><text class="k ko" x="23.0" y="150" textLength="57.8">LANGUAGE</text><text class="lg" x="95.8" y="150">the language of the code</text>
+  <rect class="pill p-kg" x="318.0" y="138.5" width="43.4" height="16" rx="8"/><text class="k kg" x="325.0" y="150" textLength="29.4">TOOL</text><text class="lg" x="369.4" y="150">builds and tests the package</text>
+  <rect class="band" x="100" y="184" width="340" height="120" rx="14"/>
+  <text class="layer" x="116" y="206">HOST</text>
+  <text class="sub" x="168.8" y="206">the app that imports the package</text>
+  <rect class="band" x="100" y="344" width="340" height="120" rx="14"/>
+  <text class="layer" x="116" y="366">ENTRY</text>
+  <text class="sub" x="179.0" y="366">the one public door</text>
+  <rect class="band" x="100" y="504" width="340" height="368" rx="14"/>
+  <text class="layer" x="116" y="526">LOGIC</text>
+  <text class="sub" x="179.0" y="526">the work behind each call</text>
+  <rect class="band" x="560" y="344" width="340" height="278" rx="14"/>
+  <text class="layer" x="576" y="366">CREDENTIALS</text>
+  <text class="sub" x="700.2" y="366">the token and the account id</text>
+  <rect class="band" x="560" y="662" width="340" height="140" rx="14"/>
+  <text class="layer" x="576" y="684">NETWORKING</text>
+  <text class="sub" x="690.0" y="684">talking to the server</text>
+  <rect class="band" x="560" y="842" width="340" height="120" rx="14"/>
+  <text class="layer" x="576" y="864">SERVER</text>
+  <text class="sub" x="649.2" y="864">outside the package</text>
+  <rect class="card" x="108" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c2" x="108" y="221" width="4" height="70" rx="2"/>
+  <text class="nm" x="124" y="240">Host app</text>
+  <rect class="go" x="368" y="226" width="54" height="18" rx="9"/><text class="go-t" x="395" y="238.8" text-anchor="middle" textLength="36">START</text>
+  <text class="ds" x="124" y="260">Signs the user in and calls the package.</text>
+  <rect class="pill p-kn" x="124" y="269.5" width="71.8" height="16" rx="8"/><text class="k kn" x="131" y="281" textLength="57.8">EXTERNAL</text><text class="tn" x="203.8" y="281">your app</text>
+  <rect class="card" x="108" y="378" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c3" x="108" y="381" width="4" height="70" rx="2"/>
+  <text class="nm" x="124" y="400">Gateway</text>
+  <text class="ds" x="124" y="420">Runs setup and routes each data call.</text>
+  <rect class="pill p-kb" x="124" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="441" textLength="36.5">FILES</text><text class="tn" x="182.5" y="441">NameGateway.swift</text>
+  <rect class="card" x="108" y="538" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c6" x="108" y="541" width="4" height="70" rx="2"/>
+  <text class="nm" x="124" y="560">Repositories</text>
+  <text class="ds" x="124" y="580">Turn a request into a call and decode the answer.</text>
+  <rect class="pill p-kb" x="124" y="589.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="601" textLength="36.5">FILES</text><text class="tn" x="182.5" y="601">NameRepository.swift</text>
+  <rect class="card" x="108" y="662" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="124" y="684">Endpoint builder</text>
+  <text class="ds" x="124" y="704">Builds the address of each data call.</text>
+  <rect class="pill p-kb" x="124" y="713.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="725" textLength="36.5">FILES</text><text class="tn" x="182.5" y="725">NameEndpointBuilder.swift</text>
+  <rect class="card" x="108" y="786" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c1" x="108" y="789" width="4" height="70" rx="2"/>
+  <text class="nm" x="124" y="808">Account resolver</text>
+  <text class="ds" x="124" y="828">Finds the Instagram account during setup.</text>
+  <rect class="pill p-kb" x="124" y="837.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="849" textLength="36.5">FILES</text><text class="tn" x="182.5" y="849">NameAccountResolver.swift</text>
+  <path class="card" d="M568,390 V476 A162.0,12 0 0 0 892,476 V390 Z" filter="url(#sh)"/>
+  <ellipse class="store-top" cx="730.0" cy="390" rx="162.0" ry="12"/>
+  <text class="nm" x="584" y="414">Settings</text>
+  <text class="ds" x="584" y="434">Keep the token and the account id on the device.</text>
+  <rect class="pill p-kb" x="584" y="443.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="455" textLength="36.5">FILES</text><text class="tn" x="642.5" y="455">NameSettings.swift</text>
+  <rect class="pill p-kp" x="584" y="463.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="475" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="475">Keychain, UserDefaults</text>
+  <rect class="card" x="568" y="536" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c4" x="568" y="539" width="4" height="70" rx="2"/>
+  <text class="nm" x="584" y="558">Credentials provider</text>
+  <text class="ds" x="584" y="578">Gives the token and the account id for a call.</text>
+  <rect class="pill p-kb" x="584" y="587.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="599" textLength="36.5">FILES</text><text class="tn" x="642.5" y="599">NameCredentialsProvider.swift</text>
+  <rect class="card" x="568" y="696" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c5" x="568" y="699" width="4" height="90" rx="2"/>
+  <text class="nm" x="584" y="718">Client</text>
+  <text class="ds" x="584" y="738">Sends a request and returns typed errors.</text>
+  <rect class="pill p-kb" x="584" y="747.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="759" textLength="36.5">FILES</text><text class="tn" x="642.5" y="759">NameClient.swift</text>
+  <rect class="pill p-kp" x="584" y="767.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="779" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="779">URLSession</text>
+  <rect class="card" x="568" y="876" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="584" y="898">Graph API</text>
+  <text class="ds" x="584" y="918">Provides the data, as JSON over HTTPS.</text>
+  <rect class="pill p-kn" x="584" y="927.5" width="71.8" height="16" rx="8"/><text class="k kn" x="591" y="939" textLength="57.8">EXTERNAL</text><text class="tn" x="663.8" y="939">remote server</text>
+  <path class="link c2" d="M270.0,294.0 L270.0,314.0 M270.0,334.0 L270.0,378.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="270.0" cy="294.0" r="3.2"/>
+  <path class="link c3" d="M270.0,454.0 L270.0,474.0 M270.0,494.0 L270.0,538.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="270.0" cy="454.0" r="3.2"/>
+  <path class="link c3" d="M108.0,416.0 C40.0,416.0 57.0,513.0 57.0,610.0 M57.0,630.0 C57.0,727.0 40.0,824.0 108.0,824.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="108.0" cy="416.0" r="3.2"/>
+  <path class="link c3" d="M432.0,416.0 C441.0,416.0 441.0,424.5 450.0,424.5 M550.0,424.5 C559.0,424.5 559.0,433.0 568.0,433.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="432.0" cy="416.0" r="3.2"/>
+  <path class="link c6" d="M432.0,560.8 C444.0,560.8 444.0,567.4 456.0,567.4 M544.0,567.4 C556.0,567.4 556.0,574.0 568.0,574.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="432.0" cy="560.8" r="3.2"/>
+  <path class="link c6" d="M270.0,614.0 L270.0,628.0 M270.0,648.0 L270.0,662.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="270.0" cy="614.0" r="3.2"/>
+  <path class="link c6" d="M432.0,595.0 C500.0,595.0 500.0,622.5 500.0,649.9 M500.0,669.9 C500.0,697.3 500.0,724.8 568.0,724.8" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="432.0" cy="595.0" r="3.2"/>
+  <path class="link c1" d="M432.0,824.0 C451.5,824.0 451.5,796.0 471.0,796.0 M529.0,796.0 C548.5,796.0 548.5,768.0 568.0,768.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="432.0" cy="824.0" r="3.2"/>
+  <path class="link c4" d="M730.0,536.0 L730.0,522.0 M730.0,502.0 L730.0,488.0" marker-end="url(#a-c4)"/><circle class="start h-c4" cx="730.0" cy="536.0" r="3.2"/>
+  <path class="link c5" d="M730.0,792.0 L730.0,812.0 M730.0,832.0 L730.0,876.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="730.0" cy="792.0" r="3.2"/>
+  <text class="lbl t-c2" x="270.0" y="327.6" text-anchor="middle">calls</text>
+  <text class="lbl t-c3" x="270.0" y="487.6" text-anchor="middle">routes a data call</text>
+  <rect class="lbl-bg" x="16.0" y="610.0" width="82.0" height="20.0"/><text class="lbl t-c3" x="57.0" y="623.6" text-anchor="middle">asks at setup</text>
+  <rect class="lbl-bg" x="450.0" y="415.5" width="100.0" height="18"/><text class="lbl t-c3" x="500.0" y="428.1" text-anchor="middle">saves and reads</text>
+  <rect class="lbl-bg" x="456.0" y="558.4" width="88.0" height="18"/><text class="lbl t-c6" x="500.0" y="571.0" text-anchor="middle">asks for them</text>
+  <text class="lbl t-c6" x="270.0" y="641.6" text-anchor="middle">asks for the address</text>
+  <rect class="lbl-bg" x="474.0" y="649.9" width="52.0" height="20.0"/><text class="lbl t-c6" x="500.0" y="663.5" text-anchor="middle">fetches</text>
+  <rect class="lbl-bg" x="471.0" y="787.0" width="58.0" height="18"/><text class="lbl t-c1" x="500.0" y="799.6" text-anchor="middle">fetches</text>
+  <text class="lbl t-c4" x="730.0" y="515.6" text-anchor="middle">reads</text>
+  <text class="lbl t-c5" x="730.0" y="825.6" text-anchor="middle">HTTPS</text>
+  <rect class="band" x="16" y="1002" width="888" height="120" rx="14"/>
+  <text class="layer" x="32" y="1024">PLATFORM</text>
+  <text class="sub" x="125.6" y="1024">what everything above is written in and runs on</text>
+  <rect class="card" x="24.0" y="1036" width="430.0" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="40.0" y="1058">Language</text>
+  <text class="ds" x="40.0" y="1078">All the code is Swift.</text>
+  <rect class="pill p-ko" x="40.0" y="1087.5" width="71.8" height="16" rx="8"/><text class="k ko" x="47.0" y="1099" textLength="57.8">LANGUAGE</text><text class="tn" x="119.8" y="1099">Swift</text>
+  <rect class="card" x="466.0" y="1036" width="430.0" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="482.0" y="1058">Package manager</text>
+  <text class="ds" x="482.0" y="1078">Builds and tests the package.</text>
+  <rect class="pill p-kg" x="482.0" y="1087.5" width="43.4" height="16" rx="8"/><text class="k kg" x="489.0" y="1099" textLength="29.4">TOOL</text><text class="tn" x="533.4" y="1099">Swift Package Manager</text>
+</svg>
