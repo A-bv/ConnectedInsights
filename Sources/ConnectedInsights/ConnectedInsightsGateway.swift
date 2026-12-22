@@ -201,8 +201,26 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
     public func setup(facebookToken: String) async throws {
         do {
             let account = try await accountResolver.resolveAccount(facebookToken: facebookToken)
-            settings.facebookToken = facebookToken
+
+            // When the host injects a token provider it owns the token, so this package does not
+            // persist it. Otherwise the token is stored so the host does not re-authenticate on
+            // every launch.
+            if tokenProvider == nil {
+                settings.facebookToken = facebookToken
+            }
             settings.instagramBusinessAccountId = account.instagramBusinessAccountId
+
+            // Read the stored credentials back before declaring setup complete, so a rejected
+            // Keychain write never leaves a gateway that reports ready with nothing stored.
+            if tokenProvider == nil, settings.facebookToken != facebookToken {
+                throw InstagramGraphServiceError.missingCredentials(hasToken: false, hasInstagramBusinessId: true)
+            }
+            guard settings.instagramBusinessAccountId == account.instagramBusinessAccountId else {
+                throw InstagramGraphServiceError.missingCredentials(
+                    hasToken: tokenProvider != nil || settings.facebookToken == facebookToken,
+                    hasInstagramBusinessId: false
+                )
+            }
             settings.isCorrectSetup = true
         } catch {
             InstagramGraphLogger.logFailure(error, url: "setup/account-resolution")

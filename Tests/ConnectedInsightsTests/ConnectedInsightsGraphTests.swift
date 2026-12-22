@@ -336,7 +336,9 @@ final class ConnectedInsightsGraphTests: XCTestCase {
 
     // MARK: - Gateway Setup
 
-    func testGatewaySetup_whenAccountResolutionSucceeds_persistsTokenAndInstagramAccount() async throws {
+    func testGatewaySetup_withTokenProvider_storesAccountButNotTheToken() async throws {
+        // When a token provider is injected it owns the token, so setup must store the resolved
+        // account id but must not write the token into this package's settings.
         let response = """
         {
           "data": [
@@ -362,9 +364,51 @@ final class ConnectedInsightsGraphTests: XCTestCase {
 
         try await sut.setup(facebookToken: "setup-token")
 
-        XCTAssertEqual(settings.facebookToken, "setup-token")
+        XCTAssertNil(settings.facebookToken, "The token provider owns the token; setup must not persist it.")
         XCTAssertEqual(settings.instagramBusinessAccountId, "ig-business-id")
         XCTAssertTrue(settings.isCorrectSetup)
+    }
+
+    func testGatewaySetup_whenKeychainWriteIsRejected_throwsAndStaysNotReady() async throws {
+        // Account resolution succeeds but the Keychain refuses the write. Setup must surface the
+        // failure and leave the gateway not ready, rather than reporting ready with nothing stored.
+        let response = """
+        {
+          "data": [
+            {
+              "id": "page-id",
+              "instagram_business_account": { "id": "ig-business-id" }
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+        let settings = KeychainConnectedInsightsSettings(
+            defaults: UserDefaults(suiteName: "ci-test-\(UUID().uuidString)")!,
+            keychain: FakeKeychainStore(failWrites: true)
+        )
+        let client = FakeInstagramGraphClient(responses: [.success(response)])
+        let sut = ConnectedInsightsGateway(
+            settings: settings,
+            hashtagProvider: FakeHashtagProvider(),
+            profileProvider: FakeProfileProvider(),
+            discoveryProvider: FakeDiscoveryProvider(),
+            accountResolver: InstagramGraphAccountResolver(apiGraphVersion: productionGraphAPIVersion, client: client)
+        )
+
+        do {
+            try await sut.setup(facebookToken: "setup-token")
+            XCTFail("Expected setup to throw when the Keychain write is rejected")
+        } catch let error as InstagramGraphServiceError {
+            guard case .missingCredentials = error else {
+                XCTFail("Expected missingCredentials, got \(error)")
+                return
+            }
+        }
+
+        XCTAssertFalse(settings.isCorrectSetup)
+        if case .ready = sut.accessState() {
+            XCTFail("Gateway must not report ready after a rejected Keychain write")
+        }
     }
 
     func testGatewaySetup_whenAccountResolutionFails_doesNotPersistCredentials() async throws {
