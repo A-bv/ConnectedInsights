@@ -52,6 +52,36 @@ public struct Profile: Hashable, Decodable, Sendable {
     /// The account's recent media.
     public let media: Media?
 
+    /// Creates a profile. Useful for building fixtures and test doubles; the Graph API decodes its
+    /// own values. Only `id` is required; every other field defaults to `nil`.
+    public init(
+        id: String,
+        biography: String? = nil,
+        name: String? = nil,
+        followersCount: Int? = nil,
+        followsCount: Int? = nil,
+        igId: Int? = nil,
+        mediaCount: Int? = nil,
+        profilePictureUrl: URL? = nil,
+        username: String? = nil,
+        website: String? = nil,
+        insights: ProfileInsights? = nil,
+        media: Media? = nil
+    ) {
+        self.biography = biography
+        self.name = name
+        self.followersCount = followersCount
+        self.followsCount = followsCount
+        self.id = id
+        self.igId = igId
+        self.mediaCount = mediaCount
+        self.profilePictureUrl = profilePictureUrl
+        self.username = username
+        self.website = website
+        self.insights = insights
+        self.media = media
+    }
+
     private enum CodingKeys: String, CodingKey {
         case biography
         case name
@@ -71,6 +101,10 @@ public struct Profile: Hashable, Decodable, Sendable {
 /// A collection of account-level insight metrics.
 public struct ProfileInsights: Hashable, Decodable, Sendable {
     public let data: [InsightMetric]
+
+    public init(data: [InsightMetric]) {
+        self.data = data
+    }
 }
 
 /// A single named metric with time-series values (e.g. impressions, reach).
@@ -81,6 +115,12 @@ public struct InsightMetric: Hashable, Decodable, Sendable {
     public let period: String?
     /// Individual data points within this reporting period.
     public let values: [InsightValue]
+
+    public init(name: String? = nil, period: String? = nil, values: [InsightValue] = []) {
+        self.name = name
+        self.period = period
+        self.values = values
+    }
 }
 
 /// A single data point within an insight metric.
@@ -89,6 +129,11 @@ public struct InsightValue: Hashable, Decodable, Sendable {
     public let value: Int?
     /// The end of the measurement window for this data point.
     public let endTime: Date?
+
+    public init(value: Int? = nil, endTime: Date? = nil) {
+        self.value = value
+        self.endTime = endTime
+    }
 
     private enum CodingKeys: String, CodingKey {
         case value
@@ -99,6 +144,10 @@ public struct InsightValue: Hashable, Decodable, Sendable {
 /// A paginated collection of Instagram posts.
 public struct Media: Hashable, Decodable, Sendable {
     public let data: [InstagramPost]
+
+    public init(data: [InstagramPost]) {
+        self.data = data
+    }
 }
 
 /// A single Instagram post or reel returned by the Graph API.
@@ -122,6 +171,29 @@ public struct InstagramPost: Hashable, Decodable, Sendable {
     /// Post-level engagement metrics.
     public let insights: PostInsights?
 
+    /// Creates a post. Useful for building fixtures and test doubles; every field defaults to `nil`.
+    public init(
+        mediaType: InstagramMediaType? = nil,
+        caption: String? = nil,
+        timestamp: Date? = nil,
+        mediaUrl: URL? = nil,
+        commentsCount: Int? = nil,
+        isCommentEnabled: Bool? = nil,
+        username: String? = nil,
+        likeCount: Int? = nil,
+        insights: PostInsights? = nil
+    ) {
+        self.mediaType = mediaType
+        self.caption = caption
+        self.timestamp = timestamp
+        self.mediaUrl = mediaUrl
+        self.commentsCount = commentsCount
+        self.isCommentEnabled = isCommentEnabled
+        self.username = username
+        self.likeCount = likeCount
+        self.insights = insights
+    }
+
     private enum CodingKeys: String, CodingKey {
         case mediaType = "media_type"
         case caption
@@ -138,6 +210,10 @@ public struct InstagramPost: Hashable, Decodable, Sendable {
 /// A collection of post-level insight metrics.
 public struct PostInsights: Hashable, Decodable, Sendable {
     public let data: [InsightMetric]
+
+    public init(data: [InsightMetric]) {
+        self.data = data
+    }
 }
 
 /// Top-level wrapper for a `business_discovery` response; the discovered account is decoded into
