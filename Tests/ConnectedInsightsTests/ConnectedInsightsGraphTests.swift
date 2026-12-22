@@ -869,6 +869,34 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertTrue(client.requestedURLs[0].contains("ig_hashtag_search"))
     }
 
+    func testHashtagRepository_whenSearchResponseIsMalformed_throwsDecodingFailedNamingTheType() async throws {
+        // A malformed hashtag-search body must surface as the documented InstagramGraphServiceError
+        // naming the failing type and coding path, not as a raw DecodingError.
+        let client = FakeInstagramGraphClient(responses: [
+            .success(#"{"data":[{"id":12345}]}"#.data(using: .utf8)!)
+        ])
+        let sut = InstagramHashtagRepository(
+            credentialsProvider: FakeInstagramGraphCredentialsProvider(
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            endpointBuilder: InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion),
+            client: client
+        )
+
+        do {
+            _ = try await sut.searchHashtag(searchedHashtag: "travel")
+            XCTFail("Expected decodingFailed")
+        } catch let error as InstagramGraphServiceError {
+            guard case .decodingFailed(let type, let body) = error else {
+                XCTFail("Expected decodingFailed, got \(error)")
+                return
+            }
+            XCTAssertEqual(type, "HashtagIdResponse")
+            XCTAssertTrue(body.contains("id"), "The failure body should name the failing coding path, got: \(body)")
+        }
+    }
+
     func testHashtagRepository_whenTopMediaReturns500_propagatesError() async throws {
         let reduceDataError: Result<Data, Error> = .failure(InstagramGraphServiceError.graphHTTPError(
             statusCode: 500,

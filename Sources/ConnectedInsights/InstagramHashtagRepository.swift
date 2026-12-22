@@ -48,7 +48,14 @@ final class InstagramHashtagRepository: HashtagSearchProviding, Sendable {
         mediaLimit: Int,
         credentials: InstagramGraphCredentials
     ) throws -> String? {
-        let response = try JSONDecoder().decode(HashtagIdResponse.self, from: data)
+        let response: HashtagIdResponse
+        do {
+            response = try JSONDecoder().decode(HashtagIdResponse.self, from: data)
+        } catch {
+            let serviceError = instagramDecodingFailed(type: HashtagIdResponse.self, data: data, underlying: error)
+            InstagramGraphLogger.logFailure(serviceError, url: "ig_hashtag_search")
+            throw serviceError
+        }
         guard let id = response.data.first?.id else {
             return nil
         }
