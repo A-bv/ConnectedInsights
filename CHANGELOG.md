@@ -3,12 +3,43 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+- Setup no longer writes the Meta token into the Keychain when the host injects a token provider, so
+  the bring-your-own-store option really keeps the token out of this package. Setup also reads the
+  stored credentials back before reporting ready, so a rejected Keychain write surfaces as an error
+  instead of a gateway that reports ready with nothing stored.
+- The hashtag-id response is decoded inside a do/catch, so a schema change from Meta surfaces as
+  `InstagramGraphServiceError.decodingFailed` naming the type and coding path, not a raw
+  `DecodingError`.
+
+### Added
+- Public initializers on `Profile`, `InstagramPost` and the insight types, so a consumer can build
+  them for fixtures and test doubles.
+- `Equatable` and `Sendable` conformance on `ConnectedInsightsAccessState` and
+  `ConnectedInsightsError`, so a caller can compare the state and pass it off the main actor.
+- An Architecture section in the README.
+
+### Changed
+- Corrected the README and doc comments to match the code: `searchHashtag` returns `top_media`
+  ranked by engagement (not recency), one page is read (pagination is not followed), and
+  `Profile.insights` is always `nil` because account-level insights are not requested.
+
+### Compatibility
+- `ConnectedInsightsGatewayProtocol` gained requirements in 4.1.0 and 4.2.0. A type that conforms to
+  it must add them, which is a source break for that narrow case. The protocol exists so a host can
+  substitute the gateway in its own tests; depend on the concrete `ConnectedInsightsGateway` to
+  avoid this.
+
 ## [4.2.0] - 2026-12-01
 
 ### Changed
 - Target Graph API v27 (was v23); the production configuration default is now `v27.0`. Validated
   live against v27: profile analytics, hashtag search, business discovery, and account resolution
   all decode unchanged.
+- The default page size for `searchHashtag(searchedHashtag:)` increased from 5 to 25, so an
+  unchanged call now returns up to 25 top posts instead of 5.
 
 ### Added
 - A `mediaLimit` parameter on `searchHashtag`, threaded through the hashtag repository and the
@@ -60,7 +91,7 @@ All notable changes to this project are documented here. This project adheres to
 - Credentials (the Meta token and resolved Instagram business-account id) are now stored in the
   **Keychain** instead of `UserDefaults`, using `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`
   so they are not synced to iCloud or included in device backups.
-- Credentials persisted in `UserDefaults` by versions ≤ 3.0.2 are migrated into the Keychain
+- Credentials persisted in `UserDefaults` by versions ≤ 3.0.3 are migrated into the Keychain
   automatically on first use. The plaintext copy is removed only after the Keychain write is
   confirmed by read-back, so a failed write never destroys the credential — migration is retried
   on the next launch.
@@ -77,6 +108,12 @@ All notable changes to this project are documented here. This project adheres to
 - **macOS integrators:** Keychain access requires the app to be signed with the appropriate
   data-protection / Keychain Sharing entitlement. Validate credential persistence in a signed
   build before shipping.
+
+## [3.0.3]
+
+### Changed
+- An unmatched hashtag search now returns an empty array instead of throwing, so a caller can show a
+  "no results" state distinct from a network or server failure that warrants a retry.
 
 ## [3.0.2]
 - Previous releases. See git history.
