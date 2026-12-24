@@ -123,12 +123,12 @@ do {
 ConnectedInsights is a layered package with one public entry point. Everything else is internal and dependency-injected, so each part is tested with a fake of the layer below.
 
 - **Gateway** is the only public type you call. `ConnectedInsightsGateway` runs setup, reports `accessState()`, and routes each data call to the part that handles it. It is `@MainActor`.
+  - e.g. during setup it asks the account resolver, which builds its own `/me/accounts` URL and finds the Instagram business account linked to a Facebook Page.
 - **Repositories**, one per capability (hashtag search, profile analytics, business discovery), turn a request into a Graph API call and decode the reply into the typed models.
-- **Endpoint builder** assembles each data-call URL with `URLComponents` and strict percent-encoding of user input.
+  - e.g. the endpoint builder assembles each data-call URL with `URLComponents` and strict percent-encoding of user input.
 - **Client** performs the HTTP request over a `URLSession` seam, and maps HTTP and transport failures to a typed `InstagramGraphServiceError`.
-- **Account resolver** runs during setup only: it builds its own `/me/accounts` URL and finds the Instagram business account linked to a Facebook Page.
-- **Credentials provider** supplies the token and account id for a call, from stored settings or from a token provider the host injects.
 - **Settings** store the token and account id in the Keychain and the `isCorrectSetup` flag in `UserDefaults`, and migrate credentials left in `UserDefaults` by older versions.
+  - e.g. Repositories read them through the credentials provider, which takes the account id from Settings and the token from Settings or, if the host injected one, from its token provider.
 
 What it does not do: there is no Facebook Login (the host supplies the token), no background refresh, and no paging (one page is read per call). Account-level insights are not requested, so `Profile.insights` is always `nil`; per-post insights are populated.
 
@@ -136,7 +136,7 @@ What it does not do: there is no Facebook Login (the host supplies the token), n
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the Host app calls the Gateway. The Gateway asks the Account resolver at setup, routes each data call to a Repository, and saves and reads the Settings. Repositories ask the Credentials provider and the Endpoint builder, and fetch through the Client. The Account resolver fetches through the Client too. The Credentials provider reads the Settings. The Client calls the Graph API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the Host app calls the Gateway. The Gateway routes each call to a Repository, and saves and reads the Settings. Repositories read the Settings and fetch through the Client. The Client calls the Web API over HTTPS.">
     </picture>
   </a>
   <br>
@@ -159,10 +159,10 @@ Why not another shape:
 ### Workflow
 1. **Authenticate.** The host performs Facebook Login and hands the token to the *Gateway*.
    - e.g. `gateway.setup(facebookToken:)`.
-2. **Resolve.** Setup asks the *Account resolver* for the Instagram business account linked to a Page, and the *Gateway* stores the id (and the token, unless a provider owns it) through *Settings*.
+2. **Resolve.** Setup asks the account resolver for the Instagram business account linked to a Page, and the *Gateway* stores the id (and the token, unless a provider owns it) through *Settings*.
    - e.g. `InstagramGraphAccountResolver`, `KeychainConnectedInsightsSettings`.
 3. **Check (recommended).** The host reads `accessState()`, which confirms the stored credentials are present. It is not enforced: a data call made without it still throws `missingCredentials` from the repository when credentials are absent.
-4. **Build.** A data call goes to its *Repository*, which asks the *Credentials provider* for the token and account id and the *Endpoint builder* for the URL.
+4. **Build.** A data call goes to its *Repository*, which asks the credentials provider for the token and account id and the endpoint builder for the URL.
    - e.g. `InstagramHashtagRepository`, `InstagramGraphEndpointBuilder`.
 5. **Fetch.** The *Client* performs the request and returns the bytes, or a typed error.
    - e.g. `InstagramGraphClient` over `URLSession`.
