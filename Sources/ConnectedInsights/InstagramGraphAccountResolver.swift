@@ -47,11 +47,13 @@ final class InstagramGraphAccountResolver: Sendable {
         } catch let error as InstagramGraphServiceError {
             throw error
         } catch {
-            let body = String(data: data, encoding: .utf8) ?? "<non-utf8 response>"
-            throw InstagramGraphServiceError.decodingFailed(
-                type: "InstagramGraphMeAccountsResponse",
-                body: InstagramGraphLogRedactor.redacted(String(body.prefix(1_500)))
+            let serviceError = instagramDecodingFailed(
+                type: InstagramGraphMeAccountsResponse.self,
+                data: data,
+                underlying: error
             )
+            InstagramGraphLogger.logFailure(serviceError, url: "me/accounts")
+            throw serviceError
         }
     }
 
@@ -62,6 +64,9 @@ final class InstagramGraphAccountResolver: Sendable {
         components.path = "/\(apiGraphVersion)/me/accounts"
         components.queryItems = [
             URLQueryItem(name: "fields", value: "id,name,instagram_business_account{id,username}"),
+            // Ask for up to 100 Pages in one response so an account linked beyond the default page
+            // size is still found; setup uses the first Page that has a linked Instagram account.
+            URLQueryItem(name: "limit", value: "100"),
             URLQueryItem(name: "access_token", value: facebookToken),
         ]
         return components.url?.absoluteString

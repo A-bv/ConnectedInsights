@@ -12,6 +12,9 @@ All notable changes to this project are documented here. This project adheres to
   readable error body.
 
 ### Changed
+- Account setup reads up to 100 Pages and surfaces a malformed response as the shared
+  `decodingFailed` error naming the type, so an account linked beyond the default page size is found
+  and a schema change is diagnosable.
 - The default networking session now has no URL cache, so Graph responses are always fetched fresh
   and nothing with a token in the URL is written to a shared cache.
 - Profile analytics no longer requests the posts' `comments` field, only `comments_count` and

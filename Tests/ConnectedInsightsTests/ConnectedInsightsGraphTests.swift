@@ -326,6 +326,26 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertEqual(client.requestedURLs.count, 1)
         XCTAssertTrue(client.requestedURLs[0].contains("/\(productionGraphAPIVersion)/me/accounts"))
         XCTAssertTrue(client.requestedURLs[0].contains("access_token=facebook-token"))
+        XCTAssertTrue(client.requestedURLs[0].contains("limit=100"), "Resolver should request up to 100 Pages.")
+    }
+
+    func testAccountResolver_whenResponseIsMalformed_throwsDecodingFailedNamingTheType() async throws {
+        // A malformed /me/accounts body must surface as the shared decodingFailed error naming the
+        // type, not a raw DecodingError.
+        let response = #"{"data":[{"id":123}]}"#.data(using: .utf8)!
+        let client = FakeInstagramGraphClient(responses: [.success(response)])
+        let sut = InstagramGraphAccountResolver(apiGraphVersion: productionGraphAPIVersion, client: client)
+
+        do {
+            _ = try await sut.resolveAccount(facebookToken: "facebook-token")
+            XCTFail("Expected decodingFailed")
+        } catch let error as InstagramGraphServiceError {
+            guard case .decodingFailed(let type, _) = error else {
+                XCTFail("Expected decodingFailed, got \(error)")
+                return
+            }
+            XCTAssertEqual(type, "InstagramGraphMeAccountsResponse")
+        }
     }
 
     func testAccountResolver_whenNoPageHasInstagramAccount_throwsInstagramAccountNotFound() async throws {

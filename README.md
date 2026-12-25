@@ -69,7 +69,7 @@ case .needsSetup(let error):
 
 `businessDiscovery(account:)` returns another public account's `Profile` and recent media (e.g. to compare against a competitor). The handle is accepted with or without a leading `@`; it's validated before use, so a malformed handle throws `InstagramGraphServiceError.invalidAccountUsername` rather than hitting the network. Note Meta's constraint: the queried account must be a Business/Creator account, and **your** connected account must be a **Business** account — `business_discovery` is unavailable to Creator accounts.
 
-Call `reset()` to clear stored credentials and force a fresh `setup`.
+If the token's user administers several Facebook Pages, `setup` uses the first Page that has a connected Instagram Business or Creator account (it reads up to 100 Pages). Call `reset()` to clear stored credentials and force a fresh `setup`.
 
 ## Returned types
 All models are `public`, `Decodable`, `Hashable`, and `Sendable`, and each has a public initializer so you can build it in your own tests. Optional fields reflect that Meta may omit them depending on the account and requested permissions.
