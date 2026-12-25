@@ -6,10 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Build & Test
     runs-on: macos-15-intel
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -21,3 +29,6 @@ jobs:
 
       - name: Test
         run: swift test -v
+
+      - name: Build for iOS
+        run: xcodebuild build -scheme ConnectedInsights -destination 'generic/platform=iOS'
