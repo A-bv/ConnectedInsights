@@ -7,7 +7,7 @@
 ![iOS 15+ | macOS 12+](https://img.shields.io/badge/platform-iOS%2015%2B%20%7C%20macOS%2012%2B-007AFF?logo=apple&logoColor=white)
 ![SPM](https://img.shields.io/badge/SPM-compatible-F05138?logo=swift&logoColor=white)
 ![Meta Graph API v27.0](https://img.shields.io/badge/Meta%20Graph%20API-v27.0-0866FF?logo=meta&logoColor=white)
-![License MIT](https://img.shields.io/badge/license-MIT-informational)
+![License MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Your app gets the Meta access token (ConnectedInsights does not sign the user in). Hand the token to one gateway and it builds the requests, reads one page of results, and decodes the reply into Swift types. For iOS and macOS apps.
 
