@@ -129,7 +129,7 @@ if error.isExpiredToken {
 ```
 
 ## Credentials & security
-`setup(facebookToken:)` stores the Meta token and the resolved Instagram business-account id in the **Keychain**, accessible only after first unlock (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). On iOS this also keeps them off iCloud and out of device backups. They survive app restarts, so `setup` only needs to run once after login.
+`setup(facebookToken:)` stores the resolved Instagram business-account id in the **Keychain**, and the Meta token too unless you inject a token provider (see below). Keychain items are accessible only after first unlock (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`); on iOS this also keeps them off iCloud and out of device backups. They survive app restarts, so `setup` only needs to run once after login.
 
 - **Migration.** Credentials persisted in `UserDefaults` by versions ≤ 3.0.3 are moved into the Keychain automatically on first use. The plaintext copy is removed only after the Keychain write is confirmed by read-back, so a failed write never destroys the credential — migration retries on the next launch.
 - **Bring your own store.** To keep the token entirely in your own storage, inject an `InstagramGraphAccessTokenProviding` via `ConnectedInsightsGateway(tokenProvider:)`; the package then never persists the token itself.
