@@ -188,25 +188,7 @@ Unit tests run offline against an in-memory Keychain fake and a stubbed URL sess
 swift test
 ```
 
-### Live Meta tests
-Exercise the real Graph API. Requires a valid token from the [Meta Graph API Explorer](https://developers.facebook.com/tools/explorer/):
-
-```sh
-META_GRAPH_TOKEN="..." swift test --filter MetaLiveTests
-# Target a specific hashtag (default: travel):
-META_GRAPH_TOKEN="..." META_TEST_HASHTAG="cars" swift test --filter MetaLiveTests
-# Target a business_discovery account (default: natgeo):
-META_GRAPH_TOKEN="..." META_TEST_DISCOVERY_ACCOUNT="nike" swift test --filter MetaLiveTests
-```
-
-Meta limits hashtag search to 30 unique hashtags per 7 days. **Do not commit tokens or account secrets.**
-
-### Live Keychain tests
-Verify credential storage against the real system Keychain (gated separately because Keychain access can be unavailable in headless CI):
-
-```sh
-RUN_KEYCHAIN_LIVE=1 swift test --filter KeychainStoreLiveTests
-```
+Live tests against the real Graph API and the system Keychain are gated behind environment variables; see [docs/live-tests.md](docs/live-tests.md).
 
 ## License
 MIT. See [LICENSE](LICENSE).
