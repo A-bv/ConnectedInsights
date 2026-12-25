@@ -86,7 +86,8 @@ public protocol ConnectedInsightsGatewayProtocol {
     /// Returns the top public posts for a hashtag (Meta's `top_media`, ranked by engagement).
     ///
     /// - Parameters:
-    ///   - searchedHashtag: The hashtag to search, without the `#` prefix.
+    ///   - searchedHashtag: The hashtag to search, with or without a leading `#`; surrounding
+    ///     whitespace and the `#` are trimmed, and a blank value returns an empty result.
     ///   - mediaLimit: Number of top-media posts to fetch, kept within the Graph API's supported
     ///     range of 1...50. The ``searchHashtag(searchedHashtag:)`` convenience overload uses a
     ///     default of 25.
@@ -99,8 +100,9 @@ public protocol ConnectedInsightsGatewayProtocol {
     /// Account-level insights are not requested, so ``Profile/insights`` is always `nil`; per-post
     /// insights are populated on each ``InstagramPost/insights``.
     ///
-    /// - Parameter mediaLimit: Maximum number of media items to request. Pass `nil` to request the
-    ///   media edge without an explicit limit. One page is read either way; pagination is not followed.
+    /// - Parameter mediaLimit: Maximum number of media items to request, kept within 1...100 so an
+    ///   out-of-range value never reaches Meta. Pass `nil` to request the media edge without an
+    ///   explicit limit. One page is read either way; pagination is not followed.
     /// - Returns: A ``Profile`` with follower counts and the recent posts in ``Profile/media``.
     /// - Throws: ``InstagramGraphServiceError``.
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile
