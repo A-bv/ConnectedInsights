@@ -108,21 +108,14 @@ if error.isExpiredToken {
 - **macOS.** On macOS the package uses the login keychain, which needs no entitlement or code signing, so the iOS iCloud and backup behavior above does not apply. Check credential storage in your own macOS build.
 
 ## Architecture
-ConnectedInsights is a layered package with one public entry point. Its models, its errors, its configuration and the token-provider protocol are public too. The layers behind the entry point are internal and dependency-injected, so each part is tested with a fake of the layer below. The code has four layers:
 
-- **Entry** is the one public door: the Gateway runs setup, reports `accessState()`, and routes each data call to the part that handles it. The **Host** app, outside the package, signs the user in and calls the Gateway.
-  - e.g. `ConnectedInsightsGateway`, which is `@MainActor`.
-- **Logic** is the work behind each data call: the Repositories, one per capability (hashtag search, profile analytics, business discovery), turn a request into a Graph API call and decode the reply into the typed models.
-  - e.g. the endpoint builder assembles each data-call URL with `URLComponents` and strict percent-encoding of user input.
-- **Persistence** saves data on the device: the Settings keep the account id in the Keychain, and the token too when the host gives no token provider.
-  - e.g. with a token provider, that provider is the one source of the token, and setup stores none.
-- **Networking** talks to the server: the Client performs the HTTP request over a `URLSession` seam, and maps HTTP and transport failures to a typed `InstagramGraphServiceError`. The Web API is the **Server**, outside the package.
+The package follows a layered architecture behind a facade:
 
-Setup does not go through a Repository: the Gateway asks an account resolver, which builds its own `/me/accounts` URL, calls the Client and finds the Instagram business account linked to a Facebook Page.
+- **Layer:** a part of the code with one job, which calls the layers below it and never a layer above.
+- **Facade:** the object the caller talks to, which hides the layers and passes each call to the layer that handles it.
+  - e.g. `ConnectedInsightsGateway` passes a hashtag search to `InstagramHashtagRepository`, a type the caller cannot see.
 
-The Settings also keep the `isCorrectSetup` flag in `UserDefaults`, and migrate credentials left in `UserDefaults` by older versions.
-
-What it does not do: there is no Facebook Login (the host supplies the token), no background refresh, and no paging (one page is read per call). Account-level insights are not requested, so `Profile.insights` is always `nil`.
+On the diagram, the Gateway is the facade.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -135,31 +128,58 @@ What it does not do: there is no Facebook Login (the host supplies the token), n
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-No third-party dependencies: the package is built on Foundation, Security (Keychain) and OSLog.
+<details>
+<summary><b>Built with</b></summary>
 
+No third-party dependencies.
+
+| Role | Kind | Name |
+| --- | --- | --- |
+| Settings | `LIBRARY` | [Security](https://developer.apple.com/documentation/security), for the Keychain |
+| Web API | `EXTERNAL` | Meta's Instagram Graph API, at `graph.facebook.com` |
+
+</details>
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-Why not another shape:
-
-- **One client object** that builds URLs, performs requests and decodes. Here they are split so each is tested alone and neither the Keychain nor `URLSession` leaks into the repositories.
-- **A generic Graph query layer.** Here the surface is three capabilities, so three small repositories read more plainly than a generic query builder.
-- **A protocol per model for mocking.** Here the models are value types with public initializers, so a test builds one directly instead of behind a protocol.
+- **One client object** builds the URLs, sends the requests and decodes the answers. Here the endpoint builder, the Client and the Repositories split that work, so the Repositories do not depend on `URLSession`.
+- **A generic query layer** builds any Graph API request from a description. Here the package makes three data calls, so each has its own small Repository and no generic layer is needed.
 
 </details>
 
 ### Workflow
-1. **Authenticate.** The host performs Facebook Login and hands the token to the *Gateway*.
-   - e.g. `gateway.setup(facebookToken:)`.
-2. **Resolve.** Setup asks the account resolver for the Instagram business account linked to a Page; the resolver fetches it through the *Client*. The *Gateway* stores the id (and the token, unless a provider owns it) through *Settings*.
-   - e.g. `InstagramGraphAccountResolver`, `KeychainConnectedInsightsSettings`.
-3. **Check (recommended).** The host reads `accessState()`, which confirms the credentials are present. It is not enforced: a data call made without it still throws `missingCredentials` from the repository when credentials are absent.
-4. **Build.** A data call goes to its *Repository*, which asks the credentials provider for the token and account id and the endpoint builder for the URL.
-   - e.g. `InstagramHashtagRepository`, `InstagramGraphEndpointBuilder`.
-5. **Fetch.** The *Client* performs the request and returns the bytes, or a typed error.
-   - e.g. `InstagramGraphClient` over `URLSession`.
-6. **Decode.** The repository decodes the bytes into the typed models and returns them to the caller.
-   - e.g. `Profile`, `[InstagramPost]`.
+
+- **Setup:** the Host app hands its token to the Gateway. The Gateway gets the Instagram account id from the account resolver, not from a Repository, and saves it in the Settings.
+  - e.g. `InstagramGraphAccountResolver` reads `/me/accounts` through the Client.
+- **Data call:** the Gateway passes the call to a Repository, which gets the credentials, builds the URL, fetches through the Client and decodes the answer.
+  - e.g. `InstagramHashtagRepository` sends two requests: one finds the hashtag's id, the other gets its top posts.
+
+### Entry
+
+- **Access control:** the Gateway, the models, the errors, the configuration and the token-provider protocol are public. The layers behind the Gateway are internal.
+- **Concurrency (Swift 6):** the layers behind the Gateway are `Sendable`, safe to use from any thread.
+- **Access check:** asking the Gateway for the access state is optional. A data call made without credentials throws an error.
+  - e.g. `missingCredentials`.
+- **On demand:** a request starts when the Host app calls the Gateway. The package has no background refresh.
+
+### Logic
+
+- **Repositories:** one per data call.
+  - e.g. `InstagramProfileRepository` for `loadProfileForAnalytics`.
+- **Endpoint builder:** builds each data call's URL with `URLComponents`, and percent-encodes the hashtag so it cannot add a parameter to the request.
+  - e.g. `InstagramGraphEndpointBuilder`.
+- **`Decodable`:** a Repository decodes the JSON into the models the Host app receives.
+- **Dependency injection:** the Repositories, the Settings, the Client, `URLSession` and the Keychain are each behind a protocol, so a fake can replace each one.
+
+### Networking
+
+- **Errors:** the Client reports a network failure, a bad status or an empty answer, and a Repository reports JSON it cannot decode, each as a case of the error type in [Error handling](#error-handling).
+
+### Persistence
+
+- **Keychain:** keeps the credentials, as [Credentials & security](#credentials--security) describes.
+- **`UserDefaults`:** keeps the flag that says setup succeeded.
+- **Token provider:** when the Host app gives one, the token comes from it and never from the Keychain, so a token saved earlier cannot be used after the user signs out.
 
 ## Tests
 Unit tests run offline against an in-memory Keychain fake and a stubbed URL session:
