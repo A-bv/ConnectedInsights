@@ -56,12 +56,9 @@ final class EndpointBuilderTests: XCTestCase {
         ))
 
         XCTAssertTrue(url.contains("17843819167049166/top_media"))
-        XCTAssertTrue(url.contains("caption"))
-        XCTAssertTrue(url.contains("comments_count"))
-        XCTAssertTrue(url.contains("like_count"))
-        XCTAssertTrue(url.contains("media_type"))
-        XCTAssertTrue(url.contains("media_url"))
-        XCTAssertTrue(url.contains("timestamp"))
+        // The exact field list, so a stray or removed field is caught, not just presence.
+        let expectedFields = "fields=caption%2Ccomments_count%2Clike_count%2Cmedia_type%2Cmedia_url%2Ctimestamp%2Cid"
+        XCTAssertTrue(url.contains(expectedFields), "hashtag top_media field list changed: \(url)")
         XCTAssertTrue(url.contains("user_id=1789"))
         // media_product_type is not a valid top_media field in the production Graph API version.
         XCTAssertFalse(url.contains("media_product_type"))
