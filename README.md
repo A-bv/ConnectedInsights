@@ -111,6 +111,14 @@ do {
 }
 ```
 
+For a `graphHTTPError`, read Meta's structured error without parsing strings: `error.metaError` returns a `MetaGraphError` (`code`, `subcode`, `type`, `message`) decoded from the body, or `nil` when the body is not Meta's error shape. `error.isExpiredToken` is a shortcut for Meta code 190, so you can prompt the user to sign in again:
+
+```swift
+if error.isExpiredToken {
+    // Token expired or was revoked; ask the user to re-authenticate.
+}
+```
+
 ## Credentials & security
 `setup(facebookToken:)` stores the Meta token and the resolved Instagram business-account id in the **Keychain** — accessible only after first unlock, and never synced to iCloud or included in device backups (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). They survive app restarts, so `setup` only needs to run once after login.
 

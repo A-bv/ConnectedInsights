@@ -96,6 +96,29 @@ final class InstagramGraphClientTests: XCTestCase {
             XCTAssertEqual(urlError.code, .notConnectedToInternet)
         }
     }
+
+    func testMetaError_decodesTheErrorObjectAndFlagsAnExpiredToken() {
+        let body = #"{"error":{"message":"Error validating access token: Session has expired","type":"OAuthException","code":190,"error_subcode":463,"fbtrace_id":"abc"}}"#
+        let error = InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: body)
+
+        let meta = error.metaError
+        XCTAssertEqual(meta?.code, 190)
+        XCTAssertEqual(meta?.subcode, 463)
+        XCTAssertEqual(meta?.type, "OAuthException")
+        XCTAssertEqual(meta?.message, "Error validating access token: Session has expired")
+        XCTAssertTrue(error.isExpiredToken)
+    }
+
+    func testMetaError_isNilWhenTheBodyIsNotMetaError() {
+        let error = InstagramGraphServiceError.graphHTTPError(statusCode: 500, body: "<non-utf8 response>")
+        XCTAssertNil(error.metaError)
+        XCTAssertFalse(error.isExpiredToken)
+    }
+
+    func testMetaError_isNilForNonHTTPErrors() {
+        XCTAssertNil(InstagramGraphServiceError.emptyResponse.metaError)
+        XCTAssertFalse(InstagramGraphServiceError.emptyResponse.isExpiredToken)
+    }
 }
 
 private func makeHTTPResponse(statusCode: Int) -> HTTPURLResponse {

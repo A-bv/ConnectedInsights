@@ -46,6 +46,62 @@ public enum InstagramGraphServiceError: LocalizedError {
     }
 }
 
+/// Meta's structured error object, decoded from a ``InstagramGraphServiceError/graphHTTPError(statusCode:body:)``
+/// body when the response carries one.
+public struct MetaGraphError: Decodable, Hashable, Sendable {
+    /// Meta's numeric error code (e.g. 190 for an expired or invalid token).
+    public let code: Int?
+    /// Meta's finer-grained subcode, when present.
+    public let subcode: Int?
+    /// Meta's error type (e.g. `"OAuthException"`).
+    public let type: String?
+    /// Meta's human-readable message.
+    public let message: String?
+
+    public init(code: Int? = nil, subcode: Int? = nil, type: String? = nil, message: String? = nil) {
+        self.code = code
+        self.subcode = subcode
+        self.type = type
+        self.message = message
+    }
+
+    private enum RootKeys: String, CodingKey { case error }
+    private enum ErrorKeys: String, CodingKey {
+        case code
+        case subcode = "error_subcode"
+        case type
+        case message
+    }
+
+    public init(from decoder: Decoder) throws {
+        let root = try decoder.container(keyedBy: RootKeys.self)
+        let error = try root.nestedContainer(keyedBy: ErrorKeys.self, forKey: .error)
+        code = try error.decodeIfPresent(Int.self, forKey: .code)
+        subcode = try error.decodeIfPresent(Int.self, forKey: .subcode)
+        type = try error.decodeIfPresent(String.self, forKey: .type)
+        message = try error.decodeIfPresent(String.self, forKey: .message)
+    }
+}
+
+public extension InstagramGraphServiceError {
+    /// Meta's error object decoded from a ``graphHTTPError(statusCode:body:)`` body, or `nil` when
+    /// this is not an HTTP error or its body cannot be read as Meta's error shape.
+    var metaError: MetaGraphError? {
+        guard case let .graphHTTPError(_, body) = self,
+              let data = body.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode(MetaGraphError.self, from: data)
+        else {
+            return nil
+        }
+        return decoded
+    }
+
+    /// `true` when Meta reported an expired or invalid access token (error code 190).
+    var isExpiredToken: Bool {
+        metaError?.code == 190
+    }
+}
+
 protocol URLSessionDataFetching: Sendable {
     func data(from url: URL) async throws -> (Data, URLResponse)
 }
