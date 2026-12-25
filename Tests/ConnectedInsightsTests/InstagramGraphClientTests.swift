@@ -139,8 +139,10 @@ final class InstagramGraphClientTests: XCTestCase {
         }
     }
 
-    func testDefaultSession_hasNoURLCache() {
-        let session = InstagramGraphClient.makeDefaultSession()
+    func testDefaultClient_usesASessionWithNoURLCache() throws {
+        // Assert through the client, so reverting its default back to URLSession.shared would fail.
+        let sut = InstagramGraphClient()
+        let session = try XCTUnwrap(sut.session as? URLSession, "Default client should use a URLSession.")
         XCTAssertNil(session.configuration.urlCache, "Graph responses must not be cached.")
         XCTAssertEqual(session.configuration.requestCachePolicy, .reloadIgnoringLocalCacheData)
     }

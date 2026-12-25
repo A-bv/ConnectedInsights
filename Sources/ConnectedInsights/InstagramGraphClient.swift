@@ -114,7 +114,7 @@ protocol InstagramGraphClientProtocol: Sendable {
 
 final class InstagramGraphClient: InstagramGraphClientProtocol, Sendable {
     private let apiGraphVersion: String
-    private let session: any URLSessionDataFetching
+    let session: any URLSessionDataFetching
 
     init(
         apiGraphVersion: String = ConnectedInsightsConfiguration.production.graphAPIVersion,
