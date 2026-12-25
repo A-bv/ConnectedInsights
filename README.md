@@ -11,7 +11,7 @@
 
 - **Three calls, one entry point.** `searchHashtag(searchedHashtag:)`, `loadProfileForAnalytics(mediaLimit:)`, and `businessDiscovery(account:)` on a single `ConnectedInsightsGateway`.
 - **Typed results.** `Profile`, `InstagramPost`, and insight metrics, with public initializers so you can build them in your own tests.
-- **Keychain-backed credentials.** The token and account id are stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (not synced to iCloud, not in device backups), or kept entirely in your own store if you inject a token provider.
+- **Keychain-backed credentials.** The token and account id are stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (on iOS, not synced to iCloud and not in device backups), or kept entirely in your own store if you inject a token provider.
 - **Diagnostic errors.** Meta HTTP failures and schema drift surface as a typed `InstagramGraphServiceError` that names the failing type and coding path.
 
 > **ConnectedInsights does not perform Facebook Login.** Your app supplies the Meta token — obtain it with [Facebook Login for iOS](https://developers.facebook.com/docs/facebook-login/ios), or generate one manually for testing via [Live Meta Tests](#live-meta-tests).
@@ -129,12 +129,12 @@ if error.isExpiredToken {
 ```
 
 ## Credentials & security
-`setup(facebookToken:)` stores the Meta token and the resolved Instagram business-account id in the **Keychain** — accessible only after first unlock, and never synced to iCloud or included in device backups (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). They survive app restarts, so `setup` only needs to run once after login.
+`setup(facebookToken:)` stores the Meta token and the resolved Instagram business-account id in the **Keychain**, accessible only after first unlock (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). On iOS this also keeps them off iCloud and out of device backups. They survive app restarts, so `setup` only needs to run once after login.
 
 - **Migration.** Credentials persisted in `UserDefaults` by versions ≤ 3.0.3 are moved into the Keychain automatically on first use. The plaintext copy is removed only after the Keychain write is confirmed by read-back, so a failed write never destroys the credential — migration retries on the next launch.
 - **Bring your own store.** To keep the token entirely in your own storage, inject an `InstagramGraphAccessTokenProviding` via `ConnectedInsightsGateway(tokenProvider:)`; the package then never persists the token itself.
 - **Logging.** Requests are logged via `OSLog` with `access_token` values redacted.
-- **macOS note.** Keychain access requires the app to be signed with the appropriate data-protection / Keychain Sharing entitlement. Validate credential persistence in a signed build before shipping.
+- **macOS note.** The iOS backup and iCloud guarantees above do not map directly to macOS: a macOS app needs the Keychain Sharing entitlement and code signing to use the Keychain, and the macOS Keychain's own backup and sync behavior differs. Verify credential persistence and privacy in a signed macOS build before shipping.
 
 ## Architecture
 ConnectedInsights is a layered package with one public entry point. Everything else is internal and dependency-injected, so each part is tested with a fake of the layer below.
