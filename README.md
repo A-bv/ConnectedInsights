@@ -84,7 +84,16 @@ All models are `public`, `Decodable`, `Hashable`, and `Sendable`, and each has a
 
 `loadProfileForAnalytics` returns a `Profile` whose `media.data` holds the recent `InstagramPost`s; `searchHashtag` returns `[InstagramPost]` directly.
 
-Note on insights: per-post insights (reach, views, total interactions) are requested and populated on `InstagramPost.insights`. Account-level insights are **not** requested, so `Profile.insights` is currently always `nil`; the `ProfileInsights` type and the property are reserved for a future release.
+Per-post insights (reach, views, total interactions on `InstagramPost.insights`) are requested **only** by `loadProfileForAnalytics`; `searchHashtag` and `businessDiscovery` leave `insights` as `nil`. Account-level insights are not requested at all, so `Profile.insights` is always `nil` (the `ProfileInsights` type is reserved for a future release).
+
+Which `InstagramPost` fields each call fills:
+
+| Field | `searchHashtag` | `loadProfileForAnalytics` | `businessDiscovery` |
+| --- | :---: | :---: | :---: |
+| `mediaType`, `caption`, `timestamp`, `mediaUrl`, `commentsCount`, `likeCount` | ✓ | ✓ | ✓ |
+| `username` | — | ✓ | ✓ |
+| `isCommentEnabled` | — | ✓ | — |
+| `insights` | — | ✓ | — |
 
 ## Error handling
 `setup` and the three data calls are `async throws`. Failures surface as a typed `InstagramGraphServiceError`, so you can branch on the cause instead of parsing strings:
