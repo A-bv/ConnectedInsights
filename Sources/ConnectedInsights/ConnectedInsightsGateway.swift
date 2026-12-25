@@ -211,6 +211,10 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
             // every launch.
             if tokenProvider == nil {
                 settings.facebookToken = facebookToken
+            } else {
+                // The injected provider owns the token; clear any token this package stored before,
+                // so a signed-out provider cannot fall back to a stale stored token.
+                settings.facebookToken = nil
             }
             settings.instagramBusinessAccountId = account.instagramBusinessAccountId
 
@@ -244,7 +248,7 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
             return .needsSetup(.setupRequired)
         }
 
-        guard let facebookToken = tokenProvider?.facebookToken ?? settings.facebookToken,
+        guard let facebookToken = resolvedFacebookToken(tokenProvider: tokenProvider, storedToken: settings.facebookToken),
               !facebookToken.isEmpty
         else {
             return .needsSetup(.missingFacebookToken)

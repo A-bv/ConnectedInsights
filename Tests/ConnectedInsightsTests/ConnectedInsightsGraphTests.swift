@@ -43,6 +43,22 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         }
     }
 
+    func testAccessState_withSignedOutTokenProvider_ignoresStoredTokenAndNeedsSetup() {
+        // A token provider is the only source once injected. If it is signed out (nil), an old
+        // stored token must not keep the gateway ready.
+        let settings = FakeConnectedInsightsSettings(
+            isCorrectSetup: true,
+            facebookToken: "stale-stored-token",
+            instagramBusinessAccountId: "ig-business-id"
+        )
+        let sut = makeGateway(
+            settings: settings,
+            tokenProvider: FakeAccessTokenProvider(facebookToken: nil)
+        )
+
+        assertNeedsSetup(sut.accessState(), .missingFacebookToken)
+    }
+
     func testAccessState_whenInstagramBusinessIdIsMissing_requiresInstagramBusinessId() {
         let settings = FakeConnectedInsightsSettings(
             isCorrectSetup: true,
@@ -367,6 +383,32 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertNil(settings.facebookToken, "The token provider owns the token; setup must not persist it.")
         XCTAssertEqual(settings.instagramBusinessAccountId, "ig-business-id")
         XCTAssertTrue(settings.isCorrectSetup)
+    }
+
+    func testGatewaySetup_withTokenProvider_clearsAPreviouslyStoredToken() async throws {
+        // A token stored by an earlier run (before a provider was injected) must be cleared at setup,
+        // so it can never be used once the provider owns the token.
+        let response = """
+        {
+          "data": [
+            { "id": "page-id", "instagram_business_account": { "id": "ig-business-id" } }
+          ]
+        }
+        """.data(using: .utf8)!
+        let settings = FakeConnectedInsightsSettings(facebookToken: "old-stored-token")
+        let client = FakeInstagramGraphClient(responses: [.success(response)])
+        let sut = ConnectedInsightsGateway(
+            settings: settings,
+            tokenProvider: FakeAccessTokenProvider(facebookToken: "provider-token"),
+            hashtagProvider: FakeHashtagProvider(),
+            profileProvider: FakeProfileProvider(),
+            discoveryProvider: FakeDiscoveryProvider(),
+            accountResolver: InstagramGraphAccountResolver(apiGraphVersion: productionGraphAPIVersion, client: client)
+        )
+
+        try await sut.setup(facebookToken: "setup-token")
+
+        XCTAssertNil(settings.facebookToken, "Setup must clear a previously stored token when a provider is injected.")
     }
 
     func testGatewaySetup_whenKeychainWriteIsRejected_throwsAndStaysNotReady() async throws {

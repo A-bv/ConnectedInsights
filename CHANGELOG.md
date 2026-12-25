@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+- When the host injects a token provider, that provider is now the only source of the token: a
+  signed-out provider no longer falls back to a token this package stored earlier, and setup clears
+  any previously stored token. The gateway and the credentials provider resolve the token in one
+  shared place.
+
 ## [4.3.0] - 2026-12-22
 
 ### Fixed

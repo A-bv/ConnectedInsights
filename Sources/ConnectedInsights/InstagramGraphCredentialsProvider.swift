@@ -10,6 +10,18 @@ public protocol InstagramGraphAccessTokenProviding: Sendable {
     var facebookToken: String? { get }
 }
 
+/// The single rule for the effective Facebook token. When the host injects a token provider, that
+/// provider is the only source: if it is signed out (nil), there is no fall back to a stored token.
+func resolvedFacebookToken(
+    tokenProvider: (any InstagramGraphAccessTokenProviding)?,
+    storedToken: String?
+) -> String? {
+    if let tokenProvider {
+        return tokenProvider.facebookToken
+    }
+    return storedToken
+}
+
 struct InstagramGraphCredentials {
     let facebookToken: String
     let instagramBusinessAccountId: String
@@ -43,7 +55,7 @@ final class SettingsInstagramGraphCredentialsProvider: InstagramGraphCredentials
     }
 
     var facebookToken: String? {
-        tokenProvider?.facebookToken ?? settings.facebookToken
+        resolvedFacebookToken(tokenProvider: tokenProvider, storedToken: settings.facebookToken)
     }
 
     var instagramBusinessAccountId: String? {
