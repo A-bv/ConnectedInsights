@@ -18,13 +18,13 @@
 
 ## Contents
 - [Requirements](#requirements)
-- [Installation](#installation)
+- [Install](#install)
 - [Usage](#usage)
 - [Returned types](#returned-types)
 - [Error handling](#error-handling)
 - [Credentials & security](#credentials--security)
 - [Architecture](#architecture)
-- [Testing](#testing)
+- [Tests](#tests)
 - [License](#license)
 
 ## Requirements
@@ -32,11 +32,11 @@ iOS 15 · macOS 12 · Swift 6 (Xcode 16+) · Targets **Meta Graph API v27.0**
 
 The token must carry the `instagram_basic`, `instagram_manage_insights`, and `pages_show_list` permissions, and the account must be an Instagram Business or Creator account linked to a Facebook Page.
 
-## Installation
+## Install
 Add the package in Xcode (*File ▸ Add Package Dependencies…*) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/A-bv/ConnectedInsights", from: "4.2.0")
+.package(url: "https://github.com/A-bv/ConnectedInsights", from: "4.3.0")
 ```
 
 Then add `"ConnectedInsights"` to your target's dependencies.
@@ -186,7 +186,7 @@ Why not another shape:
 6. **Decode.** The repository decodes the bytes into the typed models and returns them to the caller.
    - e.g. `Profile`, `[InstagramPost]`.
 
-## Testing
+## Tests
 Unit tests run offline against an in-memory Keychain fake and a stubbed URL session:
 
 ```sh
