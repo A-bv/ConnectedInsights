@@ -1,5 +1,7 @@
 # ConnectedInsights
 
+**A Swift package that fetches Instagram hashtag posts and profile analytics from Meta's Instagram Graph API and returns them as typed Swift values.**
+
 [![CI](https://github.com/A-bv/ConnectedInsights/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/ConnectedInsights/actions/workflows/ci.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
 ![iOS 15+ | macOS 12+](https://img.shields.io/badge/platform-iOS%2015%2B%20%7C%20macOS%2012%2B-007AFF?logo=apple&logoColor=white)
@@ -7,49 +9,26 @@
 ![Meta Graph API v27.0](https://img.shields.io/badge/Meta%20Graph%20API-v27.0-0866FF?logo=meta&logoColor=white)
 ![License MIT](https://img.shields.io/badge/license-MIT-informational)
 
-**The implementation layer between Meta's Instagram Graph API and your app's data.** A small Swift package for Apple apps (iOS/macOS): hand it a valid Meta token and get typed hashtag media and Instagram profile analytics back — skipping the Graph API request-building, pagination fields, and JSON decoding in between.
-
-- **Three calls, one entry point.** `searchHashtag(searchedHashtag:)`, `loadProfileForAnalytics(mediaLimit:)`, and `businessDiscovery(account:)` on a single `ConnectedInsightsGateway`.
-- **Typed results.** `Profile`, `InstagramPost`, and insight metrics, with public initializers so you can build them in your own tests.
-- **Keychain-backed credentials.** The token and account id are stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (on iOS, not synced to iCloud and not in device backups), or kept entirely in your own store if you inject a token provider.
-- **Diagnostic errors.** Meta HTTP failures and schema drift surface as a typed `InstagramGraphServiceError` that names the failing type and coding path.
-
-> **ConnectedInsights does not perform Facebook Login.** Your app supplies the Meta token — obtain it with [Facebook Login for iOS](https://developers.facebook.com/docs/facebook-login/ios), or generate one manually for testing via [Live Meta Tests](#live-meta-tests).
-
-## Contents
-- [Requirements](#requirements)
-- [Install](#install)
-- [Usage](#usage)
-- [Returned types](#returned-types)
-- [Error handling](#error-handling)
-- [Credentials & security](#credentials--security)
-- [Architecture](#architecture)
-- [Tests](#tests)
-- [License](#license)
-
-## Requirements
-iOS 15 · macOS 12 · Swift 6 (Xcode 16+) · Targets **Meta Graph API v27.0**
-
-The token must carry the `instagram_basic`, `instagram_manage_insights`, and `pages_show_list` permissions, and the account must be an Instagram Business or Creator account linked to a Facebook Page.
+Your app gets the Meta access token (ConnectedInsights does not sign the user in). Hand the token to one gateway and it builds the requests, reads one page of results, and decodes the reply into Swift types. For iOS and macOS apps.
 
 ## Install
-Add the package in Xcode (*File ▸ Add Package Dependencies…*) or in your `Package.swift`:
+In Xcode, open *File ▸ Add Package Dependencies…* and enter the repository URL:
 
-```swift
-.package(url: "https://github.com/A-bv/ConnectedInsights", from: "4.3.0")
+```
+https://github.com/A-bv/ConnectedInsights
 ```
 
-Then add `"ConnectedInsights"` to your target's dependencies.
+Then add `ConnectedInsights` to your app target.
 
 ## Usage
-Create one gateway, call `setup` once after the user authenticates, then check `accessState()` before each data call. `ConnectedInsightsGateway` is `@MainActor`, so create it and call it from the main actor (for example a SwiftUI view model marked `@MainActor`, or inside `Task { @MainActor in … }`).
+Create one gateway, call `setup` once after the user signs in, then check `accessState()` before each call. The gateway runs on the main actor, so create and call it from there.
 
 ```swift
 import ConnectedInsights
 
 let gateway = ConnectedInsightsGateway()
 
-// Call once after the user logs in with Facebook. Credentials are persisted,
+// Call once after the user signs in with Facebook. Credentials are saved,
 // so you do not need to call setup again on the next launch.
 try await gateway.setup(facebookToken: metaToken)
 
@@ -60,40 +39,32 @@ case .ready:
     let competitor = try await gateway.businessDiscovery(account: "natgeo")
 
 case .needsSetup(let error):
-    // Setup is incomplete or credentials are missing; error explains why.
+    // Setup is incomplete or credentials are missing; error says why.
     print(error.localizedDescription)
 }
 ```
 
-`loadProfileForAnalytics(mediaLimit:)` caps how many recent media items are requested; pass `nil` (or use the no-argument `loadProfileForAnalytics()` overload) to request the media edge without an explicit limit. One page is read either way — pagination cursors are not followed. `searchHashtag(searchedHashtag:)` takes a hashtag **without** the `#` prefix and returns the hashtag's top public posts (Meta's `top_media`, ranked by engagement, not by time); it fetches 25 posts by default, and `searchHashtag(searchedHashtag:mediaLimit:)` lets you request between 1 and 50. Limits near 50 can be rejected with a `graphHTTPError` on very high-volume hashtags, where Meta asks you to reduce the page size.
+The token must carry the `instagram_basic`, `instagram_manage_insights` and `pages_show_list` permissions, and it must belong to an Instagram Business or Creator account linked to a Facebook Page. If the token administers several Pages, `setup` uses the first Page with a linked Instagram account (it reads up to 100 Pages). Call `reset()` to clear saved credentials.
 
-`businessDiscovery(account:)` returns another public account's `Profile` and recent media (e.g. to compare against a competitor). The handle is accepted with or without a leading `@`; it's validated before use, so a malformed handle throws `InstagramGraphServiceError.invalidAccountUsername` rather than hitting the network. Note Meta's constraint: the queried account must be a Business/Creator account, and **your** connected account must be a **Business** account — `business_discovery` is unavailable to Creator accounts.
+Each call reads one page of results and does not follow pagination:
 
-If the token's user administers several Facebook Pages, `setup` uses the first Page that has a connected Instagram Business or Creator account (it reads up to 100 Pages). Call `reset()` to clear stored credentials and force a fresh `setup`.
+- `loadProfileForAnalytics(mediaLimit:)` returns your own profile and recent posts. The limit is kept within 1 to 100; pass `nil` for no explicit limit.
+- `searchHashtag(searchedHashtag:)` returns a hashtag's top public posts, ranked by engagement. The hashtag is accepted with or without a leading `#`. It fetches 25 by default; `searchHashtag(searchedHashtag:mediaLimit:)` accepts 1 to 50. On very popular hashtags a high limit can be rejected, and Meta asks for a smaller page.
+- `businessDiscovery(account:)` returns another public account's profile and recent posts, for example a competitor's. Your own account must be a Business account (not Creator), and the queried account must be a Business or Creator account; a malformed handle is rejected before any request.
 
 ## Returned types
-All models are `public`, `Decodable`, `Hashable`, and `Sendable`, and each has a public initializer so you can build it in your own tests. Optional fields reflect that Meta may omit them depending on the account and requested permissions.
+`loadProfileForAnalytics` returns a `Profile` with recent posts; `searchHashtag` and `businessDiscovery` return posts. All are value types with public initializers, so you can build them in your own tests.
 
-| Type | Key fields |
-| --- | --- |
-| `Profile` | `username`, `name`, `biography`, `followersCount`, `followsCount`, `mediaCount`, `profilePictureUrl`, `website`, `insights: ProfileInsights?`, `media: Media?` |
-| `InstagramPost` | `mediaType`, `caption`, `timestamp`, `mediaUrl`, `likeCount`, `commentsCount`, `isCommentEnabled`, `username`, `insights: PostInsights?` |
-| `InstagramMediaType` | `.image` · `.video` · `.carouselAlbum` · `.unknown(String)` — the `.unknown` case keeps decoding forward-compatible when Meta adds a new media type |
-| `Media` / `ProfileInsights` / `PostInsights` | `data: [...]` wrappers around posts and `InsightMetric` values |
-| `InsightMetric` | `name`, `period`, `values: [InsightValue]` (each `InsightValue` has `value` and `endTime`) |
+Each call fills a different set of post fields:
 
-`loadProfileForAnalytics` returns a `Profile` whose `media.data` holds the recent `InstagramPost`s; `searchHashtag` returns `[InstagramPost]` directly.
-
-Per-post insights (reach, views, total interactions on `InstagramPost.insights`) are requested **only** by `loadProfileForAnalytics`; `searchHashtag` and `businessDiscovery` leave `insights` as `nil`. Account-level insights are not requested at all, so `Profile.insights` is always `nil` (the `ProfileInsights` type is reserved for a future release).
-
-Which `InstagramPost` fields each call fills:
-
-| Field | `searchHashtag` | `loadProfileForAnalytics` | `businessDiscovery` |
+| Field | searchHashtag | loadProfileForAnalytics | businessDiscovery |
 | --- | :---: | :---: | :---: |
-| `mediaType`, `caption`, `timestamp`, `mediaUrl`, `commentsCount`, `likeCount` | ✓ | ✓ | ✓ |
-| `username` | — | ✓ | ✓ |
-| `isCommentEnabled` | — | ✓ | — |
-| `insights` | — | ✓ | — |
+| media type, caption, timestamp, media URL, comment count, like count | ✓ | ✓ | ✓ |
+| username | | ✓ | ✓ |
+| comments enabled | | ✓ | |
+| per-post insights (reach, views, interactions) | | ✓ | |
+
+Only `loadProfileForAnalytics` requests per-post insights; the other calls leave them empty. Account-level profile insights are not requested in this release.
 
 ## Error handling
 `setup` and the three data calls are `async throws`. Failures surface as a typed `InstagramGraphServiceError`, so you can branch on the cause instead of parsing strings:
@@ -120,7 +91,7 @@ do {
 }
 ```
 
-For a `graphHTTPError`, read Meta's structured error without parsing strings: `error.metaError` returns a `MetaGraphError` (`code`, `subcode`, `type`, `message`) decoded from the body, or `nil` when the body is not Meta's error shape. `error.isExpiredToken` is a shortcut for Meta code 190, so you can prompt the user to sign in again:
+For a `graphHTTPError`, read Meta's structured error: `error.metaError` returns a `MetaGraphError` (`code`, `subcode`, `type`, `message`) decoded from the body, or `nil` when the body is not Meta's error shape. `error.isExpiredToken` is a shortcut for Meta code 190, so you can prompt the user to sign in again:
 
 ```swift
 if error.isExpiredToken {
@@ -129,12 +100,12 @@ if error.isExpiredToken {
 ```
 
 ## Credentials & security
-`setup(facebookToken:)` stores the resolved Instagram business-account id in the **Keychain**, and the Meta token too unless you inject a token provider (see below). Keychain items are accessible only after first unlock (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`); on iOS this also keeps them off iCloud and out of device backups. They survive app restarts, so `setup` only needs to run once after login.
+`setup` saves the Instagram account id in the Keychain, and the Meta token too unless you provide your own token store. Keychain items are read only after the device is first unlocked, and on iOS they are not synced through iCloud Keychain and cannot be restored onto another device. They persist across launches, so `setup` runs once.
 
-- **Migration.** Credentials persisted in `UserDefaults` by versions ≤ 3.0.3 are moved into the Keychain automatically on first use. The plaintext copy is removed only after the Keychain write is confirmed by read-back, so a failed write never destroys the credential — migration retries on the next launch.
-- **Bring your own store.** To keep the token entirely in your own storage, inject an `InstagramGraphAccessTokenProviding` via `ConnectedInsightsGateway(tokenProvider:)`; the package then never persists the token itself.
-- **Logging.** Requests are logged via `OSLog` with `access_token` values redacted.
-- **macOS note.** The iOS backup and iCloud guarantees above do not map directly to macOS: a macOS app needs the Keychain Sharing entitlement and code signing to use the Keychain, and the macOS Keychain's own backup and sync behavior differs. Verify credential persistence and privacy in a signed macOS build before shipping.
+- **Your own token store.** Inject an `InstagramGraphAccessTokenProviding` through `ConnectedInsightsGateway(tokenProvider:)` and the package never saves the token.
+- **Migration.** Credentials saved in user defaults by versions 3.0.3 and earlier move into the Keychain on first use, and the old copy is removed only after the Keychain write is confirmed.
+- **Logging.** Requests are logged through the system log (`OSLog`) with access tokens redacted.
+- **macOS.** On macOS the package uses the login keychain, which needs no entitlement or code signing, so the iOS iCloud and backup behavior above does not apply. Check credential storage in your own macOS build.
 
 ## Architecture
 ConnectedInsights is a layered package with one public entry point. Its models, its errors, its configuration and the token-provider protocol are public too. The layers behind the entry point are internal and dependency-injected, so each part is tested with a fake of the layer below. The code has four layers:
@@ -218,4 +189,4 @@ RUN_KEYCHAIN_LIVE=1 swift test --filter KeychainStoreLiveTests
 ```
 
 ## License
-Released under the [MIT License](LICENSE).
+MIT. See [LICENSE](LICENSE).
