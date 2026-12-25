@@ -62,7 +62,10 @@ struct InstagramGraphEndpointBuilder: Sendable {
         ]
         let mediaField: String
         if let mediaLimit {
-            mediaField = "media.limit(\(mediaLimit)){\(mediaMetricsFields.joined(separator: ","))}"
+            // Keep the profile media limit within a sane range: Meta rejects 0 or negative, and the
+            // media edge is read one page at a time, so cap it rather than ask for an absurd page.
+            let limit = min(max(mediaLimit, 1), 100)
+            mediaField = "media.limit(\(limit)){\(mediaMetricsFields.joined(separator: ","))}"
         } else {
             mediaField = "media{\(mediaMetricsFields.joined(separator: ","))}"
         }

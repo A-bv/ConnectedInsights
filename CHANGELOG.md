@@ -12,6 +12,9 @@ All notable changes to this project are documented here. This project adheres to
   readable error body.
 
 ### Changed
+- `searchHashtag` trims the hashtag and drops a leading `#`, returning an empty result for a blank
+  one without a request, and the profile media limit is clamped to 1...100, so out-of-range input is
+  handled before it reaches Meta.
 - Account setup reads up to 100 Pages and surfaces a malformed response as the shared
   `decodingFailed` error naming the type, so an account linked beyond the default page size is found
   and a schema change is diagnosable.

@@ -645,6 +645,20 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertTrue(url.contains("insights.metric(reach%2Cviews%2Ctotal_interactions)"))
     }
 
+    func testEndpointBuilder_analyticsProfileURL_clampsTheMediaLimit() throws {
+        let sut = InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion)
+        let credentials = InstagramGraphCredentials(
+            facebookToken: "facebook-token",
+            instagramBusinessAccountId: "1789"
+        )
+
+        let low = try XCTUnwrap(sut.analyticsProfileURL(mediaLimit: 0, credentials: credentials))
+        XCTAssertTrue(low.contains("media.limit(1)"), "A zero limit should clamp up to 1.")
+
+        let high = try XCTUnwrap(sut.analyticsProfileURL(mediaLimit: 500, credentials: credentials))
+        XCTAssertTrue(high.contains("media.limit(100)"), "A large limit should clamp down to 100.")
+    }
+
     func testEndpointBuilder_businessDiscoveryURL_buildsValidMediaLimitSyntax() throws {
         let sut = InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion)
         let credentials = InstagramGraphCredentials(
@@ -934,6 +948,43 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertTrue(posts.isEmpty)
         XCTAssertEqual(client.requestedURLs.count, 1)
         XCTAssertTrue(client.requestedURLs[0].contains("ig_hashtag_search"))
+    }
+
+    func testHashtagRepository_withBlankHashtag_returnsEmptyWithoutRequest() async throws {
+        let client = FakeInstagramGraphClient()
+        let sut = InstagramHashtagRepository(
+            credentialsProvider: FakeInstagramGraphCredentialsProvider(
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            endpointBuilder: InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion),
+            client: client
+        )
+
+        let posts = try await sut.searchHashtag(searchedHashtag: "  #  ")
+
+        XCTAssertTrue(posts.isEmpty)
+        XCTAssertTrue(client.requestedURLs.isEmpty, "A blank hashtag must not hit the network.")
+    }
+
+    func testHashtagRepository_trimsHashtagAndDropsLeadingHash() async throws {
+        let client = FakeInstagramGraphClient(responses: [
+            .success(#"{"data":[]}"#.data(using: .utf8)!)
+        ])
+        let sut = InstagramHashtagRepository(
+            credentialsProvider: FakeInstagramGraphCredentialsProvider(
+                facebookToken: "facebook-token",
+                instagramBusinessAccountId: "ig-business-id"
+            ),
+            endpointBuilder: InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion),
+            client: client
+        )
+
+        _ = try await sut.searchHashtag(searchedHashtag: "  #travel ")
+
+        XCTAssertEqual(client.requestedURLs.count, 1)
+        XCTAssertTrue(client.requestedURLs[0].contains("q=travel"))
+        XCTAssertFalse(client.requestedURLs[0].contains("%23"), "The leading # must be dropped, not encoded.")
     }
 
     func testHashtagRepository_whenSearchResponseIsMalformed_throwsDecodingFailedNamingTheType() async throws {

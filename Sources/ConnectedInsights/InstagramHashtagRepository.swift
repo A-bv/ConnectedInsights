@@ -16,11 +16,20 @@ final class InstagramHashtagRepository: HashtagSearchProviding, Sendable {
     }
 
     func searchHashtag(searchedHashtag: String, mediaLimit: Int = 25) async throws -> [InstagramPost] {
+        // Normalize the input: trim whitespace and drop a leading '#'. An empty hashtag is "no
+        // results", so return an empty list without a request.
+        var hashtag = searchedHashtag.trimmingCharacters(in: .whitespacesAndNewlines)
+        if hashtag.hasPrefix("#") {
+            hashtag.removeFirst()
+        }
+        guard !hashtag.isEmpty else {
+            return []
+        }
         // A hashtag with no match is "no results", not an error — return an empty list so
         // callers can show a "check your entry" state, distinct from a thrown failure
         // (network / server) that warrants a retry.
         guard let mediaSearchURL = try await findHashtagURL(
-            searchedHashtag: searchedHashtag,
+            searchedHashtag: hashtag,
             mediaLimit: mediaLimit
         ) else {
             return []
