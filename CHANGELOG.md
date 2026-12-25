@@ -12,6 +12,8 @@ All notable changes to this project are documented here. This project adheres to
   readable error body.
 
 ### Changed
+- Profile analytics no longer requests the posts' `comments` field, only `comments_count` and
+  `is_comment_enabled`, so the package does not pull other people's comment text it never uses.
 - When the host injects a token provider, that provider is now the only source of the token: a
   signed-out provider no longer falls back to a token this package stored earlier, and setup clears
   any previously stored token. The gateway and the credentials provider resolve the token in one

@@ -592,13 +592,18 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         ))
 
         XCTAssertTrue(url.contains("https://graph.facebook.com/\(productionGraphAPIVersion)/1789?fields="))
-        XCTAssertTrue(url.contains("media.limit(7)"))
         XCTAssertTrue(url.contains("access_token=facebook-token"))
+        // The exact media field list, so a stray or removed field is caught. The post's own
+        // comments are not requested; only the count and whether comments are enabled.
+        let expectedMediaEdge = "media.limit(7)%7B"
+            + "media_type%2Ccaption%2Ctimestamp%2Cmedia_url%2Ccomments_count%2C"
+            + "is_comment_enabled%2Cusername%2Clike_count%2C"
+            + "insights.metric(reach%2Cviews%2Ctotal_interactions)%7D"
+        XCTAssertTrue(url.contains(expectedMediaEdge), "media edge field list changed: \(url)")
+        // The standalone "comments" field (other people's comments) must not be requested.
+        XCTAssertFalse(url.contains("%2Ccomments%2C"))
         XCTAssertFalse(url.contains("checkType=FULL"))
         XCTAssertFalse(url.contains("profile_views"))
-        XCTAssertFalse(url.contains("insights.metric(reach%2Cprofile_views"))
-        XCTAssertFalse(url.contains("insights.metric(reach%2Cfollower_count"))
-        // media_product_type is not a valid field on any endpoint
         XCTAssertFalse(url.contains("media_product_type"))
     }
 

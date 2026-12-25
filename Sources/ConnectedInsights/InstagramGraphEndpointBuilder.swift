@@ -55,7 +55,6 @@ struct InstagramGraphEndpointBuilder: Sendable {
             "timestamp",
             "media_url",
             "comments_count",
-            "comments",
             "is_comment_enabled",
             "username",
             "like_count",
