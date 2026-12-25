@@ -1,7 +1,9 @@
 import Foundation
 import OSLog
 
-/// Errors thrown by ``ConnectedInsightsGateway`` when the gateway is not properly configured.
+/// Reasons reported by ``ConnectedInsightsGatewayProtocol/accessState()`` when the gateway is not
+/// ready for data calls. These are returned inside ``ConnectedInsightsAccessState/needsSetup(_:)``,
+/// not thrown.
 public enum ConnectedInsightsError: LocalizedError, Equatable, Sendable {
     /// ``ConnectedInsightsGatewayProtocol/setup(facebookToken:)`` has not been called successfully yet.
     case setupRequired
