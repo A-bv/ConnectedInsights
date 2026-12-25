@@ -47,11 +47,14 @@ final class AccountResolverTests: XCTestCase {
             _ = try await sut.resolveAccount(facebookToken: "facebook-token")
             XCTFail("Expected decodingFailed")
         } catch let error as InstagramGraphServiceError {
-            guard case .decodingFailed(let type, _) = error else {
+            guard case .decodingFailed(let type, let body) = error else {
                 XCTFail("Expected decodingFailed, got \(error)")
                 return
             }
             XCTAssertEqual(type, "InstagramGraphMeAccountsResponse")
+            // The body must name the failing coding path, which the old code did not report.
+            XCTAssertTrue(body.contains("type mismatch"), "body should name the failing reason: \(body)")
+            XCTAssertTrue(body.contains("id"), "body should name the failing key: \(body)")
         }
     }
 
