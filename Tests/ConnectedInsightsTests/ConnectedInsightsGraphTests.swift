@@ -539,7 +539,7 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertFalse(url.contains("access_token=attacker"))
     }
 
-    func testEndpointBuilder_hashtagMediaURL_containsOnlyFieldsUsedByPackTags() throws {
+    func testEndpointBuilder_hashtagMediaURL_requestsOnlyTheExpectedFields() throws {
         let sut = InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion)
         let credentials = InstagramGraphCredentials(
             facebookToken: "facebook-token",
@@ -599,7 +599,7 @@ final class ConnectedInsightsGraphTests: XCTestCase {
         XCTAssertTrue(tooLow.contains("limit=1"))
     }
 
-    func testEndpointBuilder_analyticsProfileURL_containsOnlyFieldsUsedByPackTags() throws {
+    func testEndpointBuilder_analyticsProfileURL_requestsOnlyTheExpectedFields() throws {
         let sut = InstagramGraphEndpointBuilder(apiGraphVersion: productionGraphAPIVersion)
         let credentials = InstagramGraphCredentials(
             facebookToken: "facebook-token",
