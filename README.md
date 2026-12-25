@@ -100,9 +100,9 @@ if error.isExpiredToken {
 ```
 
 ## Credentials & security
-`setup` saves the Instagram account id in the Keychain, and the Meta token too unless you provide your own token store. Keychain items are read only after the device is first unlocked, and on iOS they are not synced through iCloud Keychain and cannot be restored onto another device. They persist across launches, so `setup` runs once.
+`setup` saves the Instagram account id in the Keychain, and the Meta token too unless you provide your own token provider. Keychain items are read only after the device is first unlocked, and on iOS they are not synced through iCloud Keychain and cannot be restored onto another device. They persist across launches, so `setup` runs once.
 
-- **Your own token store.** Inject an `InstagramGraphAccessTokenProviding` through `ConnectedInsightsGateway(tokenProvider:)` and the package never saves the token.
+- **Your own token provider.** Inject an `InstagramGraphAccessTokenProviding` through `ConnectedInsightsGateway(tokenProvider:)` and the package never saves the token.
 - **Migration.** Credentials saved in user defaults by versions 3.0.3 and earlier move into the Keychain on first use, and the old copy is removed only after the Keychain write is confirmed.
 - **Logging.** Requests are logged through the system log (`OSLog`) with access tokens redacted.
 - **macOS.** On macOS the package uses the login keychain, which needs no entitlement or code signing, so the iOS iCloud and backup behavior above does not apply. Check credential storage in your own macOS build.
