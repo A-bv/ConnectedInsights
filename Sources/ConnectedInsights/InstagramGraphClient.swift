@@ -37,7 +37,7 @@ public enum InstagramGraphServiceError: LocalizedError {
         case .emptyResponse:
             return "Instagram Graph returned an empty response."
         case let .graphHTTPError(statusCode, body):
-            return "Instagram Graph HTTP error \(statusCode): \(body)"
+            return "Instagram Graph HTTP error \(statusCode): \(String(body.prefix(1_500)))"
         case let .decodingFailed(type, body):
             return "Could not decode Instagram Graph response as \(type): \(body)"
         case .networkError(let error):
@@ -154,9 +154,11 @@ final class InstagramGraphClient: InstagramGraphClientProtocol, Sendable {
 
         guard (200...299).contains(httpResponse.statusCode) else {
             let body = String(data: data, encoding: .utf8) ?? "<non-utf8 response>"
+            // Keep enough of the redacted body that `metaError` can still decode Meta's error object
+            // from a long response; the body is truncated only for display, in `errorDescription`.
             throw InstagramGraphServiceError.graphHTTPError(
                 statusCode: httpResponse.statusCode,
-                body: InstagramGraphLogRedactor.redacted(String(body.prefix(1_500)))
+                body: InstagramGraphLogRedactor.redacted(String(body.prefix(20_000)))
             )
         }
 

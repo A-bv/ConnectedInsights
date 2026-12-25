@@ -120,6 +120,25 @@ final class InstagramGraphClientTests: XCTestCase {
         XCTAssertFalse(InstagramGraphServiceError.emptyResponse.isExpiredToken)
     }
 
+    func testFetchGraphData_whenErrorBodyIsLong_stillExposesExpiredToken() async throws {
+        // The code 190 sits after a long message, past the old 1,500-char cut. The error must still
+        // keep enough of the body for isExpiredToken to be true.
+        let longMessage = String(repeating: "x", count: 2000)
+        let body = "{\"error\":{\"message\":\"\(longMessage)\",\"type\":\"OAuthException\",\"code\":190,\"error_subcode\":463}}"
+        XCTAssertGreaterThan(body.count, 1500)
+        let sut = InstagramGraphClient(session: FakeURLSession(
+            result: .success((body.data(using: .utf8)!, makeHTTPResponse(statusCode: 400)))
+        ))
+
+        do {
+            _ = try await sut.fetchGraphData(from: "https://graph.facebook.com/v23.0/me")
+            XCTFail("Expected graphHTTPError")
+        } catch let error as InstagramGraphServiceError {
+            XCTAssertEqual(error.metaError?.code, 190)
+            XCTAssertTrue(error.isExpiredToken, "A long 190 body must still be recognized as an expired token.")
+        }
+    }
+
     func testDefaultSession_hasNoURLCache() {
         let session = InstagramGraphClient.makeDefaultSession()
         XCTAssertNil(session.configuration.urlCache, "Graph responses must not be cached.")
