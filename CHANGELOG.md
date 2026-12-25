@@ -15,9 +15,9 @@ All notable changes to this project are documented here. This project adheres to
 - `searchHashtag` trims the hashtag and drops a leading `#`, returning an empty result for a blank
   one without a request, and the profile media limit is clamped to 1...100, so out-of-range input is
   handled before it reaches Meta.
-- Account setup reads up to 100 Pages and surfaces a malformed response as the shared
-  `decodingFailed` error naming the type, so an account linked beyond the default page size is found
-  and a schema change is diagnosable.
+- Account setup reads up to 100 Pages and routes a malformed response through the shared
+  `decodingFailed` path, whose body now names the failing coding path, so an account linked beyond
+  the default page size is found and a schema change is diagnosable.
 - The default networking session now has no URL cache, so Graph responses are always fetched fresh
   and nothing with a token in the URL is written to a shared cache.
 - Profile analytics no longer requests the posts' `comments` field, only `comments_count` and
