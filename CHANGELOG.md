@@ -12,6 +12,8 @@ All notable changes to this project are documented here. This project adheres to
   readable error body.
 
 ### Changed
+- The default networking session now has no URL cache, so Graph responses are always fetched fresh
+  and nothing with a token in the URL is written to a shared cache.
 - Profile analytics no longer requests the posts' `comments` field, only `comments_count` and
   `is_comment_enabled`, so the package does not pull other people's comment text it never uses.
 - When the host injects a token provider, that provider is now the only source of the token: a

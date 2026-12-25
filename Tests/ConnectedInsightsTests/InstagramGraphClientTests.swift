@@ -119,6 +119,12 @@ final class InstagramGraphClientTests: XCTestCase {
         XCTAssertNil(InstagramGraphServiceError.emptyResponse.metaError)
         XCTAssertFalse(InstagramGraphServiceError.emptyResponse.isExpiredToken)
     }
+
+    func testDefaultSession_hasNoURLCache() {
+        let session = InstagramGraphClient.makeDefaultSession()
+        XCTAssertNil(session.configuration.urlCache, "Graph responses must not be cached.")
+        XCTAssertEqual(session.configuration.requestCachePolicy, .reloadIgnoringLocalCacheData)
+    }
 }
 
 private func makeHTTPResponse(statusCode: Int) -> HTTPURLResponse {

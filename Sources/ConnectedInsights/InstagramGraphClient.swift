@@ -118,10 +118,19 @@ final class InstagramGraphClient: InstagramGraphClientProtocol, Sendable {
 
     init(
         apiGraphVersion: String = ConnectedInsightsConfiguration.production.graphAPIVersion,
-        session: any URLSessionDataFetching = URLSession.shared
+        session: any URLSessionDataFetching = InstagramGraphClient.makeDefaultSession()
     ) {
         self.apiGraphVersion = apiGraphVersion
         self.session = session
+    }
+
+    /// The default session, with no URL cache, so Graph API responses are always fetched fresh and
+    /// nothing with a token in the URL is written to a shared cache.
+    static func makeDefaultSession() -> URLSession {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
     }
 
     func fetchGraphData(from urlString: String) async throws -> Data {
