@@ -31,7 +31,7 @@
   <defs><marker id="a-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c2" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c3" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c5" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c6" d="M0,0 L10,5 L0,10 z"/></marker><filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1f2328" flood-opacity="0.07"/></filter></defs>
   <rect class="bg" x="0" y="0" width="920" height="1014"/>
   <text class="hl" x="16" y="38">ConnectedInsights · layered package</text>
-  <text class="story" x="16" y="62">The Host app calls the Gateway. Each call goes to a Repository, which reads the credentials, fetches and decodes.</text>
+  <text class="story" x="16" y="62">The Host app calls the Gateway. Each data call goes to a Repository, which reads the credentials, fetches and decodes.</text>
   <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the colour of A's card</text>
   <path class="card" d="M618,94 V103 A13,5 0 0 0 644,103 V94"/><ellipse class="store-top" cx="631" cy="94" rx="13" ry="5"/><text class="lg" x="654" y="102">keeps data</text>
   <rect class="pill p-kb" x="16.0" y="114.5" width="50.5" height="16" rx="8"/><text class="k kb" x="23.0" y="126" textLength="36.5">FILES</text><text class="lg" x="74.5" y="126">the package's own code</text>
@@ -47,7 +47,7 @@
   <text class="sub" x="179.0" y="366">the one public door</text>
   <rect class="band" x="100" y="504" width="340" height="120" rx="14"/>
   <text class="layer" x="116" y="526">LOGIC</text>
-  <text class="sub" x="179.0" y="526">the work behind each call</text>
+  <text class="sub" x="179.0" y="526">the work behind each data call</text>
   <rect class="band" x="560" y="344" width="340" height="154" rx="14"/>
   <text class="layer" x="576" y="366">PERSISTENCE</text>
   <text class="sub" x="700.2" y="366">what stays on the device</text>
@@ -96,7 +96,7 @@
   <path class="link c6" d="M432.0,595.0 C454.5,595.0 454.5,607.5 477.0,607.5 M523.0,607.5 C545.5,607.5 545.5,620.0 568.0,620.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="432.0" cy="595.0" r="3.2"/>
   <path class="link c5" d="M843.4,668.0 L843.4,688.0 M843.4,708.0 L843.4,752.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="843.4" cy="668.0" r="3.2"/>
   <text class="lbl t-c2" x="383.4" y="327.6" text-anchor="middle">calls</text>
-  <text class="lbl t-c3" x="383.4" y="487.6" text-anchor="middle">routes each call</text>
+  <text class="lbl t-c3" x="383.4" y="487.6" text-anchor="middle">routes data calls</text>
   <rect class="lbl-bg" x="450.0" y="407.0" width="100.0" height="18"/><text class="lbl t-c3" x="500.0" y="419.6" text-anchor="middle">saves and reads</text>
   <rect class="lbl-bg" x="483.0" y="500.6" width="34.0" height="20.0"/><text class="lbl t-c6" x="500.0" y="514.2" text-anchor="middle">read</text>
   <rect class="lbl-bg" x="477.0" y="598.5" width="46.0" height="18"/><text class="lbl t-c6" x="500.0" y="611.1" text-anchor="middle">fetch</text>
