@@ -5,20 +5,18 @@
 [![CI](https://github.com/A-bv/ConnectedInsights/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/ConnectedInsights/actions/workflows/ci.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
 ![iOS 15+ | macOS 12+](https://img.shields.io/badge/platform-iOS%2015%2B%20%7C%20macOS%2012%2B-007AFF?logo=apple&logoColor=white)
-![SPM](https://img.shields.io/badge/SPM-compatible-F05138?logo=swift&logoColor=white)
+![SPM](https://img.shields.io/badge/SPM-compatible-success)
 ![Meta Graph API v27.0](https://img.shields.io/badge/Meta%20Graph%20API-v27.0-0866FF?logo=meta&logoColor=white)
-![License MIT](https://img.shields.io/badge/license-MIT-lightgrey)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 Your app gets the Meta access token (ConnectedInsights does not sign the user in). Hand the token to one gateway and it builds the requests, reads one page of results, and decodes the reply into Swift types. For iOS and macOS apps.
 
 ## Install
-In Xcode, open *File ▸ Add Package Dependencies…* and enter the repository URL:
+In Xcode, **File ▸ Add Package Dependencies…** and paste:
 
 ```
 https://github.com/A-bv/ConnectedInsights
 ```
-
-Then add `ConnectedInsights` to your app target.
 
 ## Usage
 Create one gateway, call `setup` once after the user signs in, then check `accessState()` before each call. The gateway runs on the main actor, so create and call it from there.
@@ -182,13 +180,12 @@ No third-party dependencies.
 - **Token provider:** when the Host app gives one, the token comes from it and never from the Keychain, so a token saved earlier cannot be used after the user signs out.
 
 ## Tests
-Unit tests run offline against an in-memory Keychain fake and a stubbed URL session:
 
 ```sh
 swift test
 ```
 
-Live tests against the real Graph API and the system Keychain are gated behind environment variables; see [docs/live-tests.md](docs/live-tests.md).
+The tests run offline, with a fake Keychain and a fake network session. Live tests against the real Graph API and the system Keychain run only on request: see [docs/live-tests.md](docs/live-tests.md).
 
 ## License
 MIT. See [LICENSE](LICENSE).
