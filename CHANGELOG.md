@@ -5,6 +5,8 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-26
+
 ### Added
 - `InstagramGraphServiceError.metaError` decodes Meta's error object (`code`, `subcode`, `type`,
   `message`) from a `graphHTTPError` body, and `isExpiredToken` flags Meta code 190, so callers can
@@ -13,7 +15,7 @@ All notable changes to this project are documented here. This project adheres to
 
 ### Changed
 - `searchHashtag` trims the hashtag and drops a leading `#`, returning an empty result for a blank
-  one without a request, and the profile media limit is clamped to 1...100, so out-of-range input is
+  one without a request, and the profile media limit is kept within 1...100, so out-of-range input is
   handled before it reaches Meta.
 - Account setup reads up to 100 Pages and routes a malformed response through the shared
   `decodingFailed` path, whose body now names the failing coding path, so an account linked beyond
@@ -26,6 +28,10 @@ All notable changes to this project are documented here. This project adheres to
   signed-out provider no longer falls back to a token this package stored earlier, and setup clears
   any previously stored token. The gateway and the credentials provider resolve the token in one
   shared place.
+
+### Fixed
+- A long Graph error response is no longer truncated before it is stored, so `isExpiredToken` and
+  `metaError` still work when Meta's error object sits after a long message.
 
 ## [4.3.0] - 2026-12-22
 
