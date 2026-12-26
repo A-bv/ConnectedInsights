@@ -105,6 +105,10 @@ if error.isExpiredToken {
 - **Logging.** Requests are logged through the system log (`OSLog`) with access tokens redacted.
 - **macOS.** On macOS the package uses the login keychain, which needs no entitlement or code signing, so the iOS iCloud and backup behavior above does not apply. Check credential storage in your own macOS build.
 
+## Accessibility
+
+**Not graded.** This package has no screen.
+
 ## Architecture
 
 The package follows a layered architecture behind a facade:
