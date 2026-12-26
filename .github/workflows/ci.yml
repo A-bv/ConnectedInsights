@@ -3,32 +3,26 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['*.md', 'docs/**', LICENSE]
   pull_request:
-    branches: [main]
+    paths-ignore: ['*.md', 'docs/**', LICENSE]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer push to the same branch replaces the run still going.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: Build & Test
+    name: Build and test
+    # Intel, because GitHub often has no Apple silicon Mac free.
     runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-
-      - name: Show Swift version
-        run: swift --version
-
-      - name: Build
-        run: swift build -v
-
-      - name: Test
-        run: swift test -v
-
-      - name: Build for iOS
-        run: xcodebuild build -scheme ConnectedInsights -destination 'generic/platform=iOS'
+      - uses: actions/checkout@v7
+      - run: swift test
+      - run: xcodebuild build -scheme ConnectedInsights -destination 'generic/platform=iOS'
