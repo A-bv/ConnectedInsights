@@ -199,15 +199,28 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
     }
 
     public func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost] {
-        try await hashtagProvider.searchHashtag(searchedHashtag: searchedHashtag, mediaLimit: mediaLimit)
+        try ensureReadyForDataCalls()
+        return try await hashtagProvider.searchHashtag(searchedHashtag: searchedHashtag, mediaLimit: mediaLimit)
     }
 
     public func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile {
-        try await profileProvider.loadProfileForAnalytics(mediaLimit: mediaLimit)
+        try ensureReadyForDataCalls()
+        return try await profileProvider.loadProfileForAnalytics(mediaLimit: mediaLimit)
     }
 
     public func businessDiscovery(account: String) async throws -> Profile {
-        try await discoveryProvider.businessDiscovery(account: account)
+        try ensureReadyForDataCalls()
+        return try await discoveryProvider.businessDiscovery(account: account)
+    }
+
+    /// The single readiness gate for data calls, so they agree with ``accessState()``: the gateway
+    /// must never serve data while it reports that setup is required. Without it a setup that failed
+    /// partway, or a reset whose Keychain delete was refused, would leave credentials stored with
+    /// `isCorrectSetup` false and data calls would keep serving the stale account.
+    private func ensureReadyForDataCalls() throws {
+        if case .needsSetup(let reason) = accessState() {
+            throw reason
+        }
     }
 
     public func setup(facebookToken: String) async throws {

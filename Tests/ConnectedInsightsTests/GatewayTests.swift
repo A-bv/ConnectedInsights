@@ -110,6 +110,38 @@ final class GatewayTests: XCTestCase {
         XCTAssertFalse(sut.reset(), "reset must report failure when a stored credential could not be removed.")
     }
 
+    func testDataCall_whenSetupIncompleteButCredentialsLinger_isRefusedBeforeReachingTheProvider() async {
+        // The leak this guards: a setup that failed partway, or a reset whose Keychain delete was
+        // refused, leaves the token and account id stored while isCorrectSetup is false. A data call
+        // must agree with accessState and refuse, rather than serve data for the stale account.
+        let settings = FakeConnectedInsightsSettings(
+            isCorrectSetup: false,
+            facebookToken: "stale-token",
+            instagramBusinessAccountId: "stale-ig-id"
+        )
+        let profile = try! JSONDecoder.instagram().decode(
+            Profile.self,
+            from: #"{"id":"1","username":"stale"}"#.data(using: .utf8)!
+        )
+        let discovery = FakeDiscoveryProvider(result: .success(profile))
+        let sut = ConnectedInsightsGateway(
+            settings: settings,
+            hashtagProvider: FakeHashtagProvider(),
+            profileProvider: FakeProfileProvider(),
+            discoveryProvider: discovery
+        )
+
+        do {
+            _ = try await sut.businessDiscovery(account: "@whoever")
+            XCTFail("A data call must be refused while setup is incomplete")
+        } catch let error as ConnectedInsightsError {
+            XCTAssertEqual(error, .setupRequired)
+        } catch {
+            XCTFail("Expected ConnectedInsightsError.setupRequired, got \(error)")
+        }
+        XCTAssertNil(discovery.requestedAccount, "The provider must not be reached while setup is incomplete.")
+    }
+
     // MARK: - Setup
 
     private let meAccountsResponse = """
