@@ -92,12 +92,22 @@ final class GatewayTests: XCTestCase {
         )
         let sut = makeGateway(settings: settings)
 
-        sut.reset()
+        XCTAssertTrue(sut.reset(), "reset should report success when the credentials are cleared.")
 
         XCTAssertNil(settings.facebookToken)
         XCTAssertNil(settings.instagramBusinessAccountId)
         XCTAssertFalse(settings.isCorrectSetup)
         assertNeedsSetup(sut.accessState(), .setupRequired)
+    }
+
+    func testReset_whenACredentialCannotBeRemoved_reportsFailure() {
+        let settings = UndeletableConnectedInsightsSettings(
+            facebookToken: "facebook-token",
+            instagramBusinessAccountId: "ig-business-id"
+        )
+        let sut = makeGateway(settings: settings)
+
+        XCTAssertFalse(sut.reset(), "reset must report failure when a stored credential could not be removed.")
     }
 
     // MARK: - Setup
@@ -319,7 +329,7 @@ final class GatewayTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeGateway(
-        settings: FakeConnectedInsightsSettings,
+        settings: any ConnectedInsightsSettingsProtocol,
         tokenProvider: (any InstagramGraphAccessTokenProviding)? = nil
     ) -> ConnectedInsightsGateway {
         ConnectedInsightsGateway(

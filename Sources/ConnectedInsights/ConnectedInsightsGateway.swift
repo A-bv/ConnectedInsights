@@ -81,7 +81,11 @@ public protocol ConnectedInsightsGatewayProtocol {
     func setup(facebookToken: String) async throws
 
     /// Clears all stored credentials, requiring a new ``setup(facebookToken:)`` call.
-    func reset()
+    ///
+    /// - Returns: `true` when the credentials were removed; `false` if a stored value could not be
+    ///   deleted (for example a Keychain error), so the caller can warn the user or retry.
+    @discardableResult
+    func reset() -> Bool
 
     /// Returns the top public posts for a hashtag (Meta's `top_media`, ranked by engagement).
     ///
@@ -241,10 +245,14 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
         }
     }
 
-    public func reset() {
+    @discardableResult
+    public func reset() -> Bool {
         settings.facebookToken = nil
         settings.instagramBusinessAccountId = nil
         settings.isCorrectSetup = false
+        // A Keychain delete can fail (for example an entitlement issue), so read the secrets back:
+        // a value still present means the caller must learn the reset did not fully clear.
+        return settings.facebookToken == nil && settings.instagramBusinessAccountId == nil
     }
 
     public func accessState() -> ConnectedInsightsAccessState {

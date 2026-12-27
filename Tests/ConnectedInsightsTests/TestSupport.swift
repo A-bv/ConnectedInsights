@@ -19,6 +19,29 @@ final class FakeConnectedInsightsSettings: ConnectedInsightsSettingsProtocol, @u
     }
 }
 
+/// Settings whose stored secrets cannot be cleared: clearing them is a no-op, standing in for a
+/// Keychain whose delete fails, so a test can check that reset reports the failure.
+final class UndeletableConnectedInsightsSettings: ConnectedInsightsSettingsProtocol, @unchecked Sendable {
+    var isCorrectSetup: Bool = true
+    private let retainedToken: String
+    private let retainedId: String
+
+    init(facebookToken: String, instagramBusinessAccountId: String) {
+        self.retainedToken = facebookToken
+        self.retainedId = instagramBusinessAccountId
+    }
+
+    var facebookToken: String? {
+        get { retainedToken }
+        set { }
+    }
+
+    var instagramBusinessAccountId: String? {
+        get { retainedId }
+        set { }
+    }
+}
+
 struct FakeInstagramGraphCredentialsProvider: InstagramGraphCredentialsProviding {
     let facebookToken: String?
     let instagramBusinessAccountId: String?
