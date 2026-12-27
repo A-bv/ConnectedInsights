@@ -27,21 +27,6 @@ struct InstagramGraphCredentials {
     let instagramBusinessAccountId: String
 }
 
-struct StaticInstagramGraphCredentialsProvider: InstagramGraphCredentialsProviding {
-    let facebookToken: String?
-    let instagramBusinessAccountId: String?
-
-    init(facebookToken: String, instagramBusinessAccountId: String) {
-        self.facebookToken = facebookToken
-        self.instagramBusinessAccountId = instagramBusinessAccountId
-    }
-
-    init(credentials: InstagramGraphCredentials) {
-        self.facebookToken = credentials.facebookToken
-        self.instagramBusinessAccountId = credentials.instagramBusinessAccountId
-    }
-}
-
 final class SettingsInstagramGraphCredentialsProvider: InstagramGraphCredentialsProviding, Sendable {
     private let settings: any ConnectedInsightsSettingsProtocol
     private let tokenProvider: (any InstagramGraphAccessTokenProviding)?
