@@ -48,6 +48,7 @@ To sign the user out, call `reset()`.
 
 - **Account:** an Instagram Business or Creator account, linked to a Facebook Page. If there are several Pages, the package uses the first one with an Instagram account.
 - **Permissions of the token:** `instagram_basic`, `instagram_manage_insights` and `pages_show_list`.
+- **Expired token:** Meta's long-lived tokens last about 60 days. When an error's `isExpiredToken` is true, sign the user in again and call `setup` with the new token. If you use your own `tokenProvider`, make it return the new token instead.
 
 **The three calls:**
 
