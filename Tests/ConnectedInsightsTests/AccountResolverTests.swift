@@ -26,10 +26,7 @@ final class AccountResolverTests: XCTestCase {
 
         let account = try await sut.resolveAccount(facebookToken: "facebook-token")
 
-        XCTAssertEqual(account.facebookPageId, "page-id")
-        XCTAssertEqual(account.facebookPageName, "PackTags")
         XCTAssertEqual(account.instagramBusinessAccountId, "ig-business-id")
-        XCTAssertEqual(account.instagramUsername, "packtags")
         XCTAssertEqual(client.requestedURLs.count, 1)
         XCTAssertTrue(client.requestedURLs[0].contains("/\(productionGraphAPIVersion)/me/accounts"))
         XCTAssertTrue(client.requestedURLs[0].contains("access_token=facebook-token"))
@@ -39,7 +36,7 @@ final class AccountResolverTests: XCTestCase {
     func testAccountResolver_whenResponseIsMalformed_throwsDecodingFailedNamingTheType() async throws {
         // A malformed /me/accounts body must surface as the shared decodingFailed error naming the
         // type, not a raw DecodingError.
-        let response = #"{"data":[{"id":123}]}"#.data(using: .utf8)!
+        let response = #"{"data":[{"instagram_business_account":{"id":123}}]}"#.data(using: .utf8)!
         let client = FakeInstagramGraphClient(responses: [.success(response)])
         let sut = InstagramGraphAccountResolver(apiGraphVersion: productionGraphAPIVersion, client: client)
 

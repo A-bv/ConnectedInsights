@@ -1,10 +1,7 @@
 import Foundation
 
 struct InstagramGraphResolvedAccount: Sendable {
-    let facebookPageId: String
-    let facebookPageName: String?
     let instagramBusinessAccountId: String
-    let instagramUsername: String?
 }
 
 final class InstagramGraphAccountResolver: Sendable {
@@ -38,12 +35,7 @@ final class InstagramGraphAccountResolver: Sendable {
             else {
                 throw InstagramGraphServiceError.instagramAccountNotFound
             }
-            return InstagramGraphResolvedAccount(
-                facebookPageId: page.id,
-                facebookPageName: page.name,
-                instagramBusinessAccountId: instagramAccount.id,
-                instagramUsername: instagramAccount.username
-            )
+            return InstagramGraphResolvedAccount(instagramBusinessAccountId: instagramAccount.id)
         } catch let error as InstagramGraphServiceError {
             throw error
         } catch {
@@ -78,18 +70,13 @@ private struct InstagramGraphMeAccountsResponse: Decodable {
 }
 
 private struct InstagramGraphPageAccount: Decodable {
-    let id: String
-    let name: String?
     let instagramBusinessAccount: InstagramGraphInstagramAccount?
 
     private enum CodingKeys: String, CodingKey {
-        case id
-        case name
         case instagramBusinessAccount = "instagram_business_account"
     }
 }
 
 private struct InstagramGraphInstagramAccount: Decodable {
     let id: String
-    let username: String?
 }
