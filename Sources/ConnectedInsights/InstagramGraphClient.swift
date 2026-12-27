@@ -145,7 +145,10 @@ final class InstagramGraphClient: InstagramGraphClientProtocol, Sendable {
         do {
             (data, response) = try await session.data(from: url)
         } catch let urlError as URLError {
-            throw InstagramGraphServiceError.networkError(urlError)
+            // A URLError carries the failing URL, with the access token in its query, inside its
+            // userInfo. Rebuild it from the code alone so an app that logs the whole error cannot
+            // write the token.
+            throw InstagramGraphServiceError.networkError(URLError(urlError.code))
         }
 
         guard let httpResponse = response as? HTTPURLResponse else {

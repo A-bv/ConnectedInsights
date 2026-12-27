@@ -97,6 +97,35 @@ final class InstagramGraphClientTests: XCTestCase {
         }
     }
 
+    func testFetchGraphData_whenNetworkFails_neverCarriesTheTokenInTheThrownError() async throws {
+        // A real URLError keeps the failing URL (with the access token) in its userInfo. The thrown
+        // error must not, so an app that logs the whole error cannot leak the token.
+        let token = "secret-token-abc123"
+        let leakyError = URLError(
+            .timedOut,
+            userInfo: [
+                NSURLErrorFailingURLStringErrorKey: "https://graph.facebook.com/v23.0/me?access_token=\(token)",
+                NSURLErrorFailingURLErrorKey: URL(string: "https://graph.facebook.com/v23.0/me?access_token=\(token)")!
+            ]
+        )
+        let sut = InstagramGraphClient(session: FakeURLSession(result: .failure(leakyError)))
+
+        do {
+            _ = try await sut.fetchGraphData(from: "https://graph.facebook.com/v23.0/me?access_token=\(token)")
+            XCTFail("Expected networkError")
+        } catch let error as InstagramGraphServiceError {
+            guard case .networkError(let urlError) = error else {
+                XCTFail("Expected networkError, got \(error)")
+                return
+            }
+            XCTAssertEqual(urlError.code, .timedOut, "The error code must be preserved.")
+            XCTAssertNil(urlError.failingURL, "The failing URL carries the token and must be dropped.")
+            XCTAssertFalse("\(error)".contains(token), "The error's description must not contain the token.")
+            XCTAssertFalse(error.localizedDescription.contains(token), "localizedDescription must not contain the token.")
+            XCTAssertFalse("\((urlError as NSError).userInfo)".contains(token), "userInfo must not contain the token.")
+        }
+    }
+
     func testMetaError_decodesTheErrorObjectAndFlagsAnExpiredToken() {
         let body = #"{"error":{"message":"Error validating access token: Session has expired","type":"OAuthException","code":190,"error_subcode":463,"fbtrace_id":"abc"}}"#
         let error = InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: body)
