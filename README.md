@@ -1,6 +1,6 @@
 # ConnectedInsights
 
-**A Swift package that fetches Instagram hashtag posts and profile analytics from Meta's Instagram Graph API and returns them as typed Swift values.**
+**A Swift package that gets Instagram profiles, statistics and top hashtag posts from Meta's API.**
 
 [![CI](https://github.com/A-bv/ConnectedInsights/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/ConnectedInsights/actions/workflows/ci.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
@@ -9,7 +9,7 @@
 ![Meta Graph API v27.0](https://img.shields.io/badge/Meta%20Graph%20API-v27.0-0866FF?logo=meta&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-Your app gets the Meta access token (ConnectedInsights does not sign the user in). Hand the token to one gateway and it builds the requests, reads one page of results, and decodes the reply into Swift types. For iOS and macOS apps.
+Your app signs the user in and gives the package their Meta token. The package sends the requests and returns plain Swift values.
 
 ## Install
 In Xcode, **File ▸ Add Package Dependencies…** and paste:
@@ -19,7 +19,7 @@ https://github.com/A-bv/ConnectedInsights
 ```
 
 ## Usage
-Create one gateway, call `setup` once after the user signs in, then check `accessState()` before each call. The gateway runs on the main actor, so create and call it from there.
+Create one gateway, and set it up once after the user signs in:
 
 ```swift
 import ConnectedInsights
@@ -42,18 +42,27 @@ case .needsSetup(let error):
 }
 ```
 
-The token must carry the `instagram_basic`, `instagram_manage_insights` and `pages_show_list` permissions, and it must belong to an Instagram Business or Creator account linked to a Facebook Page. If the token administers several Pages, `setup` uses the first Page with a linked Instagram account (it reads up to 100 Pages). Call `reset()` to clear saved credentials.
+To sign the user out, call `reset()`.
 
-Each call reads one page of results and does not follow pagination:
+**What Meta asks for:**
 
-- `loadProfileForAnalytics(mediaLimit:)` returns your own profile and recent posts. The limit is kept within 1 to 100; pass `nil` for no explicit limit.
-- `searchHashtag(searchedHashtag:)` returns a hashtag's top public posts, ranked by engagement. The hashtag is accepted with or without a leading `#`. It fetches 25 by default; `searchHashtag(searchedHashtag:mediaLimit:)` accepts 1 to 50. On very popular hashtags a high limit can be rejected, and Meta asks for a smaller page.
-- `businessDiscovery(account:)` returns another public account's profile and recent posts, for example a competitor's. Your own account must be a Business account (not Creator), and the queried account must be a Business or Creator account; a malformed handle is rejected before any request.
+- **Account:** an Instagram Business or Creator account, linked to a Facebook Page. If there are several Pages, the package uses the first one with an Instagram account.
+- **Permissions of the token:** `instagram_basic`, `instagram_manage_insights` and `pages_show_list`.
+
+**The three calls:**
+
+| Call | Returns | Posts per call |
+| --- | --- | --- |
+| `loadProfileForAnalytics` | the user's own profile and recent posts | 1 to 100 |
+| `searchHashtag` | the top public posts of a hashtag | 1 to 50, or 25 by default |
+| `businessDiscovery` | the profile and recent posts of another account | 12 |
+
+- **One page:** each call reads one page of results, not the next ones.
+- **Popular hashtags:** Meta can refuse a high number of posts, so ask for fewer.
+- **Other accounts:** the user needs a Business account. The other account can be Business or Creator.
 
 ## Returned types
-`loadProfileForAnalytics` returns a `Profile` with recent posts; `searchHashtag` and `businessDiscovery` return posts. All are value types with public initializers, so you can build them in your own tests.
-
-Each call fills a different set of post fields:
+Each call fills different fields of a post:
 
 | Field | searchHashtag | loadProfileForAnalytics | businessDiscovery |
 | --- | :---: | :---: | :---: |
@@ -62,48 +71,30 @@ Each call fills a different set of post fields:
 | comments enabled | | ✓ | |
 | per-post insights (reach, views, interactions) | | ✓ | |
 
-Only `loadProfileForAnalytics` requests per-post insights; the other calls leave them empty. Account-level profile insights are not requested in this release.
+You can create these values yourself in your tests.
 
 ## Error handling
-`setup` and the three data calls are `async throws`. Failures surface as a typed `InstagramGraphServiceError`, so you can branch on the cause instead of parsing strings:
+Each call throws an `InstagramGraphServiceError`, which says what went wrong:
 
 ```swift
 do {
     let profile = try await gateway.loadProfileForAnalytics()
 } catch let error as InstagramGraphServiceError {
-    switch error {
-    case .graphHTTPError(let statusCode, let body):
-        // Non-2xx from Meta (e.g. an expired token). Any access_token=... in the body is redacted.
-        print("Graph error \(statusCode): \(body)")
-    case .decodingFailed(let type, let body):
-        // Meta changed the response schema; `body` names the failing coding path.
-        print("Could not decode \(type): \(body)")
-    case .instagramAccountNotFound:
-        print("No Instagram Business/Creator account is linked to a Facebook Page for this token.")
-    case .invalidAccountUsername(let handle):
-        // A malformed handle passed to businessDiscovery(account:); rejected before any request.
-        print("Not a valid Instagram username: \(handle)")
-    case .networkError, .emptyResponse, .invalidURL, .missingCredentials:
-        print(error.localizedDescription)
+    if error.isExpiredToken {
+        // Ask the user to sign in again.
+    } else if let metaError = error.metaError {
+        print(metaError.message ?? "")        // what Meta answered
+    } else {
+        print(error.localizedDescription)     // e.g. no connection
     }
 }
 ```
 
-For a `graphHTTPError`, read Meta's structured error: `error.metaError` returns a `MetaGraphError` (`code`, `subcode`, `type`, `message`) decoded from the body, or `nil` when the body is not Meta's error shape. `error.isExpiredToken` is a shortcut for Meta code 190, so you can prompt the user to sign in again:
-
-```swift
-if error.isExpiredToken {
-    // Token expired or was revoked; ask the user to re-authenticate.
-}
-```
-
 ## Credentials & security
-`setup` saves the Instagram account id in the Keychain, and the Meta token too unless you provide your own token provider. Keychain items are read only after the device is first unlocked, and on iOS they are not synced through iCloud Keychain and cannot be restored onto another device. They persist across launches, so `setup` runs once.
-
-- **Your own token provider.** Inject an `InstagramGraphAccessTokenProviding` through `ConnectedInsightsGateway(tokenProvider:)` and the package never saves the token.
-- **Migration.** Credentials saved in user defaults by versions 3.0.3 and earlier move into the Keychain on first use, and the old copy is removed only after the Keychain write is confirmed.
-- **Logging.** Requests are logged through the system log (`OSLog`) with access tokens redacted.
-- **macOS.** On macOS the package uses the login keychain, which needs no entitlement or code signing, so the iOS iCloud and backup behavior above does not apply. Check credential storage in your own macOS build.
+- **Storage:** the token and the account id stay in the device's Keychain, so `setup` runs only once. On iOS, they are never copied to another device.
+- **Your own storage:** to keep the token yourself, pass a `tokenProvider` to `ConnectedInsightsGateway`. The package then never saves it.
+- **Logs:** tokens are hidden.
+- **macOS:** the package uses the login keychain, so check the storage in your own Mac app.
 
 ## Accessibility
 
@@ -189,7 +180,7 @@ No third-party dependencies.
 swift test
 ```
 
-The tests run offline, with a fake Keychain and a fake network session. Live tests against the real Graph API and the system Keychain run only on request: see [docs/live-tests.md](docs/live-tests.md).
+The tests run offline, with a fake Keychain and a fake network. Tests against the real API run only [on request](docs/live-tests.md).
 
 ## License
 MIT. See [LICENSE](LICENSE).
