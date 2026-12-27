@@ -102,77 +102,24 @@ do {
 
 ## Architecture
 
-The package follows a layered architecture behind a facade:
-
-- **Layer:** a part of the code with one job, which calls the layers below it and never a layer above.
-- **Facade:** the object the caller talks to, which hides the layers and passes each call to the layer that handles it.
-  - e.g. `ConnectedInsightsGateway` passes a hashtag search to `InstagramHashtagRepository`, a type the caller cannot see.
-
-On the diagram, the Gateway is the facade.
+The package follows a layered architecture.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the Host app calls the Gateway. The Gateway routes each data call to a Repository, and saves and reads the Settings. Repositories read the Settings and fetch through the Client. The Client calls the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the Host app calls the Gateway. The Gateway saves and reads the Settings, finds the account through the Client, and routes each data call to a Repository. Repositories read the Settings and fetch through the Client. The Client calls the Web API over HTTPS.">
     </picture>
   </a>
   <br>
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-<details>
-<summary><b>Built with</b></summary>
+Your app talks only to the **Gateway**. Behind it, the three main layers are **Logic** (the work behind each data call), **Persistence** (what is saved on the device) and **Networking** (talking to the server).
 
-No third-party dependencies.
-
-| Role | Kind | Name |
-| --- | --- | --- |
-| Settings | `LIBRARY` | [Security](https://developer.apple.com/documentation/security), for the Keychain |
-| Web API | `EXTERNAL` | Meta's Instagram Graph API, at `graph.facebook.com` |
-
-</details>
-<details>
-<summary><b>Architecture alternatives</b></summary>
-
-- **One client object** builds the URLs, sends the requests and decodes the answers. Here the endpoint builder, the Client and the Repositories split that work, so the Repositories do not depend on `URLSession`.
-- **A generic query layer** builds any Graph API request from a description. Here the package makes three data calls, so each has its own small Repository and no generic layer is needed.
-
-</details>
-
-### Workflow
-
-- **Setup:** the Host app hands its token to the Gateway. The Gateway gets the Instagram account id from the account resolver, not from a Repository, and saves it in the Settings.
-  - e.g. `InstagramGraphAccountResolver` reads `/me/accounts` through the Client.
-- **Data call:** the Gateway passes the call to a Repository, which gets the credentials, builds the URL, fetches through the Client and decodes the answer.
-  - e.g. `InstagramHashtagRepository` sends two requests: one finds the hashtag's id, the other gets its top posts.
-
-### Entry
-
-- **Access control:** the Gateway, the models, the errors, the configuration and the token-provider protocol are public. The layers behind the Gateway are internal.
-- **Concurrency (Swift 6):** the layers behind the Gateway are `Sendable`, safe to use from any thread.
-- **Access check:** asking the Gateway for the access state is optional. A data call made without credentials throws an error.
-  - e.g. `missingCredentials`.
-- **On demand:** a request starts when the Host app calls the Gateway. The package has no background refresh.
-
-### Logic
-
-- **Repositories:** one per data call.
-  - e.g. `InstagramProfileRepository` for `loadProfileForAnalytics`.
-- **Endpoint builder:** builds each data call's URL with `URLComponents`, and percent-encodes the hashtag so it cannot add a parameter to the request.
-  - e.g. `InstagramGraphEndpointBuilder`.
-- **`Decodable`:** a Repository decodes the JSON into the models the Host app receives.
-- **Dependency injection:** the Repositories, the Settings, the Client, `URLSession` and the Keychain are each behind a protocol, so a fake can replace each one.
-
-### Networking
-
-- **Errors:** the Client reports a network failure, a bad status or an empty answer, and a Repository reports JSON it cannot decode, each as a case of the error type in [Error handling](#error-handling).
-
-### Persistence
-
-- **Keychain:** keeps the credentials, as [Credentials & security](#credentials--security) describes.
-- **`UserDefaults`:** keeps the flag that says setup succeeded.
-- **Token provider:** when the Host app gives one, the token comes from it and never from the Keychain, so a token saved earlier cannot be used after the user signs out.
+- **Fresh data:** each data call asks Meta again. The package keeps no answers and does nothing in the background.
+- **Tests:** your app's tests can replace the Gateway with a fake one, thanks to `ConnectedInsightsGatewayProtocol`.
+- **No third-party package:** the code uses only Apple's frameworks.
 
 ## Tests
 
