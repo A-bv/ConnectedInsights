@@ -5,6 +5,20 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-28
+
+### Changed
+- `reset()` now returns `Bool` (`@discardableResult`): `true` when the credentials were cleared,
+  `false` when a stored value survived (for example a refused Keychain delete). Existing `reset()`
+  call sites keep compiling, but a type that conforms to `ConnectedInsightsGatewayProtocol` itself
+  must update its `reset()` signature, so this is a major release.
+
+### Fixed
+- A network error no longer carries the failing URL, so the access token in its query can no longer
+  leak through an error an app logs in full. The error keeps only its code.
+- Data calls are refused while setup is incomplete, matching `accessState()`: a setup that failed
+  partway, or a reset whose Keychain delete was refused, no longer keeps serving the stale account.
+
 ## [4.4.0] - 2026-12-26
 
 ### Added
