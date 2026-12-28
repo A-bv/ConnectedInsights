@@ -103,13 +103,11 @@ do {
 
 ## Architecture
 
-The package follows a layered architecture.
-
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the Host app calls the Gateway. The Gateway saves and reads the Settings, finds the account through the Client, and routes each data call to a Repository. Repositories read the Settings and fetch through the Client. The Client calls the Web API over HTTPS.">
+      <img src="docs/architecture-light.png" width="100%" alt="Layered architecture diagram: the Host app calls the Gateway. The Gateway saves and reads the Settings, finds the account through the Client, and routes each data call to a Repository. Repositories read the Settings and fetch through the Client. The Client calls the Web API over HTTPS.">
     </picture>
   </a>
   <br>
