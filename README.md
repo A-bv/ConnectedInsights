@@ -42,7 +42,7 @@ case .needsSetup(let error):
 }
 ```
 
-To sign the user out, call `reset()`.
+To sign the user out, call `reset()`. It returns `false` if the saved credentials couldn't be deleted.
 
 **What Meta asks for:**
 
