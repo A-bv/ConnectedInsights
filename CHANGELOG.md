@@ -5,6 +5,19 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-29
+
+### Added
+- `InstagramPost.id` exposes the media's Graph API id, which the hashtag search already requests, so
+  an app has a stable identifier for a post in a list.
+
+### Fixed
+- A cancelled call now throws `CancellationError` instead of a network error, so a user-cancelled
+  request is no longer reported as a connection failure. A genuine connection error stays a network
+  error.
+- Signing out reports the Keychain's own delete result instead of reading the values back, so a
+  failed delete whose follow-up read also fails is no longer reported as a successful sign-out.
+
 ## [5.0.0] - 2026-12-28
 
 ### Changed
