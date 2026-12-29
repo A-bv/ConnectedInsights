@@ -174,6 +174,9 @@ final class EndpointBuilderTests: XCTestCase {
         XCTAssertTrue(url.contains("business_discovery.username(packtags.app)"))
         XCTAssertTrue(url.contains("media.limit(12)"))
         XCTAssertFalse(url.contains("media.limit(12%7B"))
+        // The media edge must request id, so a post from business discovery carries it. Pinned on the
+        // requested URL, since decoding a reply that already has an id would pass without it.
+        XCTAssertTrue(url.contains("media.limit(12)%7Bid%2Cmedia_type"), "business_discovery media fields must request id: \(url)")
     }
 
 }
