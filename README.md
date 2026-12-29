@@ -75,7 +75,7 @@ Each call fills different fields of a post:
 You can create these values yourself in your tests.
 
 ## Error handling
-Each call throws an `InstagramGraphServiceError`, which says what went wrong:
+Each call throws an `InstagramGraphServiceError`, which says what went wrong. If the setup isn't complete, a data call throws a `ConnectedInsightsError` instead:
 
 ```swift
 do {
@@ -88,6 +88,8 @@ do {
     } else {
         print(error.localizedDescription)     // e.g. no connection
     }
+} catch let error as ConnectedInsightsError {
+    print(error.localizedDescription)         // says what is missing
 }
 ```
 
