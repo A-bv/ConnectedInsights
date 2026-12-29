@@ -144,7 +144,14 @@ final class InstagramGraphClient: InstagramGraphClientProtocol, Sendable {
         let response: URLResponse
         do {
             (data, response) = try await session.data(from: url)
-        } catch let urlError as URLError {
+        } catch {
+            // A cancelled call is cancellation, not a network failure. `URLError.cancelled` alone is
+            // not enough: URLSession also sends it when the app's own certificate check refuses the
+            // server, so key off the task's own cancellation instead.
+            if Task.isCancelled || error is CancellationError {
+                throw CancellationError()
+            }
+            guard let urlError = error as? URLError else { throw error }
             // A URLError carries the failing URL, with the access token in its query, inside its
             // userInfo. Rebuild it from the code alone so an app that logs the whole error cannot
             // write the token.

@@ -126,6 +126,38 @@ final class InstagramGraphClientTests: XCTestCase {
         }
     }
 
+    func testFetchGraphData_whenTheCallIsCancelled_throwsCancellationErrorNotNetworkError() async {
+        let sut = InstagramGraphClient(session: FakeURLSession(result: .failure(CancellationError())))
+
+        do {
+            _ = try await sut.fetchGraphData(from: "https://graph.facebook.com/v23.0/me")
+            XCTFail("Expected CancellationError")
+        } catch is CancellationError {
+            // expected
+        } catch {
+            XCTFail("A cancelled call must surface as CancellationError, got \(error)")
+        }
+    }
+
+    func testFetchGraphData_whenURLErrorIsCancelledButTaskIsNot_stillThrowsNetworkError() async {
+        // URLSession also sends URLError.cancelled when the app's own certificate check refuses the
+        // server. Without an actual task cancellation that stays a network error, not cancellation.
+        let sut = InstagramGraphClient(session: FakeURLSession(result: .failure(URLError(.cancelled))))
+
+        do {
+            _ = try await sut.fetchGraphData(from: "https://graph.facebook.com/v23.0/me")
+            XCTFail("Expected networkError")
+        } catch let error as InstagramGraphServiceError {
+            guard case .networkError(let urlError) = error else {
+                XCTFail("Expected networkError, got \(error)")
+                return
+            }
+            XCTAssertEqual(urlError.code, .cancelled)
+        } catch {
+            XCTFail("Expected networkError, got \(error)")
+        }
+    }
+
     func testMetaError_decodesTheErrorObjectAndFlagsAnExpiredToken() {
         let body = #"{"error":{"message":"Error validating access token: Session has expired","type":"OAuthException","code":190,"error_subcode":463,"fbtrace_id":"abc"}}"#
         let error = InstagramGraphServiceError.graphHTTPError(statusCode: 400, body: body)
