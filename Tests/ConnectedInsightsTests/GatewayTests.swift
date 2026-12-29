@@ -110,6 +110,14 @@ final class GatewayTests: XCTestCase {
         XCTAssertFalse(sut.reset(), "reset must report failure when a stored credential could not be removed.")
     }
 
+    func testReset_whenDeleteFailsButTheFollowUpReadReturnsNil_reportsFailure() {
+        // The read-back trap: the delete failed, yet reading the value back returns nil, so a
+        // read-back would wrongly report a clean sign-out. reset() must use the store's own answer.
+        let sut = makeGateway(settings: ClearFailsReadReturnsNilSettings())
+
+        XCTAssertFalse(sut.reset(), "A failed delete must be reported even when the follow-up read returns nil.")
+    }
+
     func testDataCall_whenSetupIncompleteButCredentialsLinger_isRefusedBeforeReachingTheProvider() async {
         // The leak this guards: a setup that failed partway, or a reset whose Keychain delete was
         // refused, leaves the token and account id stored while isCorrectSetup is false. A data call

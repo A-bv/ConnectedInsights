@@ -260,12 +260,10 @@ public final class ConnectedInsightsGateway: ConnectedInsightsGatewayProtocol {
 
     @discardableResult
     public func reset() -> Bool {
-        settings.facebookToken = nil
-        settings.instagramBusinessAccountId = nil
         settings.isCorrectSetup = false
-        // A Keychain delete can fail (for example an entitlement issue), so read the secrets back:
-        // a value still present means the caller must learn the reset did not fully clear.
-        return settings.facebookToken == nil && settings.instagramBusinessAccountId == nil
+        // Report the store's own delete result. A read-back can report success when a delete failed
+        // but the following read also fails and returns nil.
+        return settings.clearCredentials()
     }
 
     public func accessState() -> ConnectedInsightsAccessState {

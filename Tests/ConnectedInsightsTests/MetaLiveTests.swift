@@ -223,6 +223,12 @@ private final class LiveConnectedInsightsSettings: ConnectedInsightsSettingsProt
     var isCorrectSetup = true
     var facebookToken: String?
     var instagramBusinessAccountId: String?
+
+    func clearCredentials() -> Bool {
+        facebookToken = nil
+        instagramBusinessAccountId = nil
+        return true
+    }
 }
 
 private struct LiveUnavailableProfileProvider: ProfileDataProviding {

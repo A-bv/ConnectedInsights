@@ -4,6 +4,10 @@ protocol ConnectedInsightsSettingsProtocol: Sendable {
     var isCorrectSetup: Bool { get set }
     var facebookToken: String? { get set }
     var instagramBusinessAccountId: String? { get set }
+    /// Clears both stored credentials and returns whether the store confirmed every deletion.
+    /// Backed by the store's own answer, not a read-back, so a failed delete is not hidden by a
+    /// follow-up read that also fails and returns nil.
+    func clearCredentials() -> Bool
 }
 
 /// Configuration for the Instagram Graph API connection.

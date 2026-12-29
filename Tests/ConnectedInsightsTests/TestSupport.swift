@@ -17,6 +17,12 @@ final class FakeConnectedInsightsSettings: ConnectedInsightsSettingsProtocol, @u
         self.facebookToken = facebookToken
         self.instagramBusinessAccountId = instagramBusinessAccountId
     }
+
+    func clearCredentials() -> Bool {
+        facebookToken = nil
+        instagramBusinessAccountId = nil
+        return true
+    }
 }
 
 /// Settings whose stored secrets cannot be cleared: clearing them is a no-op, standing in for a
@@ -40,6 +46,24 @@ final class UndeletableConnectedInsightsSettings: ConnectedInsightsSettingsProto
         get { retainedId }
         set { }
     }
+
+    func clearCredentials() -> Bool { false }
+}
+
+/// Signing out where the delete fails and the follow-up read also fails and returns nil: the exact
+/// case where a read-back would wrongly report a clean sign-out.
+final class ClearFailsReadReturnsNilSettings: ConnectedInsightsSettingsProtocol, @unchecked Sendable {
+    var isCorrectSetup: Bool = true
+    var facebookToken: String? {
+        get { nil }
+        set { }
+    }
+    var instagramBusinessAccountId: String? {
+        get { nil }
+        set { }
+    }
+
+    func clearCredentials() -> Bool { false }
 }
 
 struct FakeInstagramGraphCredentialsProvider: InstagramGraphCredentialsProviding {

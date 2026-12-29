@@ -109,6 +109,14 @@ final class KeychainConnectedInsightsSettings: ConnectedInsightsSettingsProtocol
         set { keychain.set(newValue, forKey: Key.instagramBusinessAccountId) }
     }
 
+    func clearCredentials() -> Bool {
+        // Use the delete result the store reports, not a read-back: a failed delete followed by a
+        // read that also fails returns nil and would otherwise look like a successful sign-out.
+        let tokenCleared = keychain.set(nil, forKey: Key.facebookToken)
+        let idCleared = keychain.set(nil, forKey: Key.instagramBusinessAccountId)
+        return tokenCleared && idCleared
+    }
+
     /// Moves any credentials left in `UserDefaults` by older versions into the Keychain, then
     /// clears the plaintext copies. Runs at most once per credential.
     ///
