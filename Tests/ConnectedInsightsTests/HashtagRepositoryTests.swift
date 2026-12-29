@@ -34,7 +34,7 @@ final class HashtagRepositoryTests: XCTestCase {
     func testHashtagRepository_fetchesHashtagMediaWithGraphClient() async throws {
         let client = FakeInstagramGraphClient(responses: [
             .success(#"{"data":[{"id":"17841562498105353"}]}"#.data(using: .utf8)!),
-            .success(#"{"data":[{"media_type":"IMAGE","caption":"Hello","timestamp":"2026-06-07T08:00:00+0000","media_url":"https://example.com/image.jpg","comments_count":3,"like_count":9}]}"#.data(using: .utf8)!)
+            .success(#"{"data":[{"id":"17900000000000001","media_type":"IMAGE","caption":"Hello","timestamp":"2026-06-07T08:00:00+0000","media_url":"https://example.com/image.jpg","comments_count":3,"like_count":9}]}"#.data(using: .utf8)!)
         ])
         let sut = InstagramHashtagRepository(
             credentialsProvider: FakeInstagramGraphCredentialsProvider(
@@ -51,6 +51,7 @@ final class HashtagRepositoryTests: XCTestCase {
         XCTAssertTrue(client.requestedURLs[0].contains("ig_hashtag_search"))
         XCTAssertTrue(client.requestedURLs[1].contains("17841562498105353/top_media"))
         let firstPost = try XCTUnwrap(posts.first)
+        XCTAssertEqual(firstPost.id, "17900000000000001")
         XCTAssertEqual(firstPost.caption, "Hello")
         XCTAssertEqual(firstPost.commentsCount, 3)
         XCTAssertEqual(firstPost.likeCount, 9)

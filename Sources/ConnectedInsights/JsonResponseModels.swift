@@ -152,6 +152,8 @@ public struct Media: Hashable, Decodable, Sendable {
 
 /// A single Instagram post or reel returned by the Graph API.
 public struct InstagramPost: Hashable, Decodable, Sendable {
+    /// The media's stable Graph API id, which an app can use to identify a post in a list.
+    public let id: String?
     /// The media type of this post.
     public let mediaType: InstagramMediaType?
     /// The caption text.
@@ -173,6 +175,7 @@ public struct InstagramPost: Hashable, Decodable, Sendable {
 
     /// Creates a post. Useful for building fixtures and test doubles; every field defaults to `nil`.
     public init(
+        id: String? = nil,
         mediaType: InstagramMediaType? = nil,
         caption: String? = nil,
         timestamp: Date? = nil,
@@ -183,6 +186,7 @@ public struct InstagramPost: Hashable, Decodable, Sendable {
         likeCount: Int? = nil,
         insights: PostInsights? = nil
     ) {
+        self.id = id
         self.mediaType = mediaType
         self.caption = caption
         self.timestamp = timestamp
@@ -195,6 +199,7 @@ public struct InstagramPost: Hashable, Decodable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
+        case id
         case mediaType = "media_type"
         case caption
         case timestamp
