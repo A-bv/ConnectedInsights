@@ -77,7 +77,8 @@ public protocol ConnectedInsightsGatewayProtocol {
     ///
     /// - Parameter facebookToken: A valid Meta user access token with `instagram_basic`,
     ///   `instagram_manage_insights`, and `pages_show_list` permissions.
-    /// - Throws: ``InstagramGraphServiceError`` if account resolution fails.
+    /// - Throws: `CancellationError` if the call is cancelled, otherwise ``InstagramGraphServiceError``
+    ///   if account resolution fails.
     func setup(facebookToken: String) async throws
 
     /// Clears all stored credentials, requiring a new ``setup(facebookToken:)`` call.
