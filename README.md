@@ -59,6 +59,7 @@ To sign the user out, call `reset()`. It returns `false` if the saved credential
 | `businessDiscovery` | the profile and recent posts of another account | 12 |
 
 - **One page:** each call reads one page of results, not the next ones.
+- **Hashtag limit:** Meta lets each account search 30 different hashtags in any 7 days.
 - **Popular hashtags:** Meta can refuse a high number of posts, so ask for fewer.
 - **Other accounts:** the user needs a Business account. The other account can be Business or Creator.
 
