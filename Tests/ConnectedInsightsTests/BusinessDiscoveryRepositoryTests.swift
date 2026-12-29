@@ -21,7 +21,7 @@ final class BusinessDiscoveryRepositoryTests: XCTestCase {
     }
 
     func testBusinessDiscoveryRepository_decodesDiscoveredProfile() async throws {
-        let response = #"{"business_discovery":{"id":"123","username":"natgeo","followers_count":275000000,"media":{"data":[{"media_type":"IMAGE","caption":"Wildlife","like_count":42}]}},"id":"self"}"#.data(using: .utf8)!
+        let response = #"{"business_discovery":{"id":"123","username":"natgeo","followers_count":275000000,"media":{"data":[{"id":"17900000000000123","media_type":"IMAGE","caption":"Wildlife","like_count":42}]}},"id":"self"}"#.data(using: .utf8)!
         let client = FakeInstagramGraphClient(responses: [.success(response)])
         let sut = makeDiscoveryRepository(client: client)
 
@@ -29,6 +29,7 @@ final class BusinessDiscoveryRepositoryTests: XCTestCase {
 
         XCTAssertEqual(profile.username, "natgeo")
         XCTAssertEqual(profile.followersCount, 275_000_000)
+        XCTAssertEqual(profile.media?.data.first?.id, "17900000000000123")
         XCTAssertEqual(profile.media?.data.first?.caption, "Wildlife")
         XCTAssertEqual(client.requestedURLs.count, 1)
         XCTAssertTrue(client.requestedURLs[0].contains("business_discovery.username(natgeo)"))

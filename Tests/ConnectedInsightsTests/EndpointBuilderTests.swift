@@ -116,7 +116,7 @@ final class EndpointBuilderTests: XCTestCase {
         // The exact media field list, so a stray or removed field is caught. The post's own
         // comments are not requested; only the count and whether comments are enabled.
         let expectedMediaEdge = "media.limit(7)%7B"
-            + "media_type%2Ccaption%2Ctimestamp%2Cmedia_url%2Ccomments_count%2C"
+            + "id%2Cmedia_type%2Ccaption%2Ctimestamp%2Cmedia_url%2Ccomments_count%2C"
             + "is_comment_enabled%2Cusername%2Clike_count%2C"
             + "insights.metric(reach%2Cviews%2Ctotal_interactions)%7D"
         XCTAssertTrue(url.contains(expectedMediaEdge), "media edge field list changed: \(url)")

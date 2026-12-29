@@ -17,6 +17,7 @@ final class ProfileRepositoryTests: XCTestCase {
           "media": {
             "data": [
               {
+                "id": "17900000000000042",
                 "media_type": "IMAGE",
                 "caption": "Hello world",
                 "timestamp": "2026-06-07T08:00:00+0000",
@@ -44,6 +45,7 @@ final class ProfileRepositoryTests: XCTestCase {
         XCTAssertEqual(profile.followsCount, 200)
         XCTAssertEqual(profile.biography, "Organize your life")
         let firstPost = try XCTUnwrap(profile.media?.data.first)
+        XCTAssertEqual(firstPost.id, "17900000000000042")
         XCTAssertEqual(firstPost.mediaType, .image)
         XCTAssertEqual(firstPost.caption, "Hello world")
         XCTAssertEqual(firstPost.likeCount, 42)

@@ -50,6 +50,7 @@ struct InstagramGraphEndpointBuilder: Sendable {
         credentials: InstagramGraphCredentials
     ) -> String? {
         let mediaMetricsFields = [
+            "id",
             "media_type",
             "caption",
             "timestamp",
@@ -99,7 +100,7 @@ struct InstagramGraphEndpointBuilder: Sendable {
         credentials: InstagramGraphCredentials
     ) -> String? {
         let limit = 12
-        let fields = "business_discovery.username(\(account)){biography,name,followers_count,follows_count,id,ig_id,media_count,profile_picture_url,username,website,media.limit(\(limit)){media_type,caption,timestamp,media_url,comments_count,username,like_count}}"
+        let fields = "business_discovery.username(\(account)){biography,name,followers_count,follows_count,id,ig_id,media_count,profile_picture_url,username,website,media.limit(\(limit)){id,media_type,caption,timestamp,media_url,comments_count,username,like_count}}"
         return url(path: credentials.instagramBusinessAccountId, queryItems: [
             ("fields", fieldsValue(fields)),
             ("access_token", value(credentials.facebookToken)),

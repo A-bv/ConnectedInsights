@@ -8,7 +8,7 @@ All notable changes to this project are documented here. This project adheres to
 ## [5.1.0] - 2026-12-29
 
 ### Added
-- `InstagramPost.id` exposes the media's Graph API id, which the hashtag search already requests, so
+- `InstagramPost.id` exposes the media's Graph API id, requested in every call that returns posts, so
   an app has a stable identifier for a post in a list.
 
 ### Fixed
