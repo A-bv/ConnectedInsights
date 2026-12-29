@@ -1,9 +1,9 @@
 import Foundation
 import OSLog
 
-/// Reasons reported by ``ConnectedInsightsGatewayProtocol/accessState()`` when the gateway is not
-/// ready for data calls. These are returned inside ``ConnectedInsightsAccessState/needsSetup(_:)``,
-/// not thrown.
+/// Reasons the gateway is not ready for data calls. ``ConnectedInsightsGatewayProtocol/accessState()``
+/// returns one inside ``ConnectedInsightsAccessState/needsSetup(_:)``, and a data call throws the
+/// same reason when it is made while setup is incomplete.
 public enum ConnectedInsightsError: LocalizedError, Equatable, Sendable {
     /// ``ConnectedInsightsGatewayProtocol/setup(facebookToken:)`` has not been called successfully yet.
     case setupRequired
@@ -96,7 +96,8 @@ public protocol ConnectedInsightsGatewayProtocol {
     ///     range of 1...50. The ``searchHashtag(searchedHashtag:)`` convenience overload uses a
     ///     default of 25.
     /// - Returns: An array of ``InstagramPost`` values. Meta may return fewer than `mediaLimit`.
-    /// - Throws: ``InstagramGraphServiceError``.
+    /// - Throws: ``ConnectedInsightsError`` when setup is incomplete, `CancellationError` if the call
+    ///   is cancelled, otherwise ``InstagramGraphServiceError``.
     func searchHashtag(searchedHashtag: String, mediaLimit: Int) async throws -> [InstagramPost]
 
     /// Returns the authenticated account's profile and recent media (with per-post insights).
@@ -108,7 +109,8 @@ public protocol ConnectedInsightsGatewayProtocol {
     ///   out-of-range value never reaches Meta. Pass `nil` to request the media edge without an
     ///   explicit limit. One page is read either way; pagination is not followed.
     /// - Returns: A ``Profile`` with follower counts and the recent posts in ``Profile/media``.
-    /// - Throws: ``InstagramGraphServiceError``.
+    /// - Throws: ``ConnectedInsightsError`` when setup is incomplete, `CancellationError` if the call
+    ///   is cancelled, otherwise ``InstagramGraphServiceError``.
     func loadProfileForAnalytics(mediaLimit: Int?) async throws -> Profile
 
     /// Returns another public account's profile and recent media via Meta's `business_discovery`.
@@ -119,7 +121,8 @@ public protocol ConnectedInsightsGatewayProtocol {
     ///
     /// - Parameter account: The target account's handle, with or without a leading `@`.
     /// - Returns: A ``Profile`` for the discovered account, including recent public posts.
-    /// - Throws: ``InstagramGraphServiceError/invalidAccountUsername(_:)`` for a malformed handle,
+    /// - Throws: ``ConnectedInsightsError`` when setup is incomplete, `CancellationError` if the call
+    ///   is cancelled, ``InstagramGraphServiceError/invalidAccountUsername(_:)`` for a malformed handle,
     ///   ``InstagramGraphServiceError/instagramAccountNotFound`` when the account is not a reachable
     ///   Business/Creator account, or another ``InstagramGraphServiceError`` on network/decoding failure.
     func businessDiscovery(account: String) async throws -> Profile
