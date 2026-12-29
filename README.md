@@ -68,7 +68,7 @@ Each call fills different fields of a post:
 
 | Field | searchHashtag | loadProfileForAnalytics | businessDiscovery |
 | --- | :---: | :---: | :---: |
-| media type, caption, timestamp, media URL, comment count, like count | ✓ | ✓ | ✓ |
+| id, media type, caption, timestamp, media URL, comment count, like count | ✓ | ✓ | ✓ |
 | username | | ✓ | ✓ |
 | comments enabled | | ✓ | |
 | per-post insights (reach, views, interactions) | | ✓ | |
