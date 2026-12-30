@@ -119,7 +119,7 @@ A canceled call throws `CancellationError`.
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-Your app talks only to the **Gateway**. Behind it, the three main layers are **Logic** (the work behind each data call), **Persistence** (what is saved on the device) and **Networking** (talking to the server).
+Your app talks only to the **Gateway**.
 
 - **Fresh data:** each data call asks Meta again. The package keeps no answers and does nothing in the background.
 - **Tests:** your app's tests can replace the Gateway with a fake one, thanks to `ConnectedInsightsGatewayProtocol`.
