@@ -26,26 +26,19 @@ final class InstagramGraphAccountResolver: Sendable {
             throw InstagramGraphServiceError.invalidURL("/me/accounts")
         }
 
-        let data = try await client.fetchGraphData(from: url)
-
-        do {
-            let response = try JSONDecoder().decode(InstagramGraphMeAccountsResponse.self, from: data)
+        // The /me/accounts response carries no dates, so it decodes with a plain `JSONDecoder`.
+        return try await client.fetchDecoding(
+            InstagramGraphMeAccountsResponse.self,
+            from: url,
+            logURL: "me/accounts",
+            decoder: JSONDecoder()
+        ) { response in
             guard let page = response.data.first(where: { $0.instagramBusinessAccount != nil }),
                   let instagramAccount = page.instagramBusinessAccount
             else {
                 throw InstagramGraphServiceError.instagramAccountNotFound
             }
             return InstagramGraphResolvedAccount(instagramBusinessAccountId: instagramAccount.id)
-        } catch let error as InstagramGraphServiceError {
-            throw error
-        } catch {
-            let serviceError = instagramDecodingFailed(
-                type: InstagramGraphMeAccountsResponse.self,
-                data: data,
-                underlying: error
-            )
-            InstagramGraphLogger.logFailure(serviceError, url: "me/accounts")
-            throw serviceError
         }
     }
 

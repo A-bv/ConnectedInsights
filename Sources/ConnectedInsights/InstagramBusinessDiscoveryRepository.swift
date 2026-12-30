@@ -29,22 +29,13 @@ final class InstagramBusinessDiscoveryRepository: BusinessDiscoveryProviding, Se
             throw InstagramGraphServiceError.invalidURL("business discovery")
         }
 
-        let data = try await client.fetchGraphData(from: url)
-
-        do {
-            let discovery = try JSONDecoder.instagram().decode(Discovery.self, from: data)
+        return try await client.fetchDecoding(Discovery.self, from: url, logURL: url) { discovery in
             guard let profile = discovery.businessDiscovery else {
                 // A 2xx response without a `business_discovery` object means the handle is not a
                 // reachable Business/Creator account (private, personal, or nonexistent).
                 throw InstagramGraphServiceError.instagramAccountNotFound
             }
             return profile
-        } catch let error as InstagramGraphServiceError {
-            throw error
-        } catch {
-            let serviceError = instagramDecodingFailed(type: Discovery.self, data: data, underlying: error)
-            InstagramGraphLogger.logFailure(serviceError, url: url)
-            throw serviceError
         }
     }
 }

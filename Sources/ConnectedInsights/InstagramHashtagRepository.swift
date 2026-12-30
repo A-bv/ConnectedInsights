@@ -37,6 +37,9 @@ final class InstagramHashtagRepository: HashtagSearchProviding, Sendable {
         return try await getMedia(for: mediaSearchURL)
     }
 
+    /// Resolves the media-search URL for the matched hashtag, or `nil` when the search decoded
+    /// successfully but matched no hashtag (i.e. the term doesn't exist). The id search carries no
+    /// dates, so it decodes with a plain `JSONDecoder`.
     private func findHashtagURL(searchedHashtag: String, mediaLimit: Int) async throws -> String? {
         let credentials = try credentialsProvider.validCredentials().get()
         guard let searchURL = endpointBuilder.hashtagSearchURL(
@@ -46,25 +49,13 @@ final class InstagramHashtagRepository: HashtagSearchProviding, Sendable {
             throw InstagramGraphServiceError.invalidURL(searchedHashtag)
         }
 
-        let data = try await client.fetchGraphData(from: searchURL)
-        return try resolveMediaSearchURL(from: data, mediaLimit: mediaLimit, credentials: credentials)
-    }
+        let response = try await client.fetchDecoding(
+            HashtagIdResponse.self,
+            from: searchURL,
+            logURL: "ig_hashtag_search",
+            decoder: JSONDecoder()
+        ) { $0 }
 
-    /// Resolves the media-search URL for the matched hashtag, or `nil` when the search
-    /// decoded successfully but matched no hashtag (i.e. the term doesn't exist).
-    private func resolveMediaSearchURL(
-        from data: Data,
-        mediaLimit: Int,
-        credentials: InstagramGraphCredentials
-    ) throws -> String? {
-        let response: HashtagIdResponse
-        do {
-            response = try JSONDecoder().decode(HashtagIdResponse.self, from: data)
-        } catch {
-            let serviceError = instagramDecodingFailed(type: HashtagIdResponse.self, data: data, underlying: error)
-            InstagramGraphLogger.logFailure(serviceError, url: "ig_hashtag_search")
-            throw serviceError
-        }
         guard let id = response.data.first?.id else {
             return nil
         }
@@ -79,14 +70,6 @@ final class InstagramHashtagRepository: HashtagSearchProviding, Sendable {
     }
 
     private func getMedia(for url: String) async throws -> [InstagramPost] {
-        let data = try await client.fetchGraphData(from: url)
-        do {
-            let media = try JSONDecoder.instagram().decode(Media.self, from: data)
-            return media.data
-        } catch {
-            let serviceError = instagramDecodingFailed(type: Media.self, data: data, underlying: error)
-            InstagramGraphLogger.logFailure(serviceError, url: url)
-            throw serviceError
-        }
+        try await client.fetchDecoding(Media.self, from: url, logURL: url) { $0.data }
     }
 }

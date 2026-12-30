@@ -24,14 +24,6 @@ final class InstagramProfileRepository: ProfileDataProviding, Sendable {
             throw InstagramGraphServiceError.invalidURL("analytics profile")
         }
 
-        let data = try await client.fetchGraphData(from: encodedUrl)
-
-        do {
-            return try JSONDecoder.instagram().decode(Profile.self, from: data)
-        } catch {
-            let serviceError = instagramDecodingFailed(type: Profile.self, data: data, underlying: error)
-            InstagramGraphLogger.logFailure(serviceError, url: encodedUrl)
-            throw serviceError
-        }
+        return try await client.fetchDecoding(Profile.self, from: encodedUrl, logURL: encodedUrl) { $0 }
     }
 }

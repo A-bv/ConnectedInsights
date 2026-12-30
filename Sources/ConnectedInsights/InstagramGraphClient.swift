@@ -112,6 +112,37 @@ protocol InstagramGraphClientProtocol: Sendable {
     func fetchGraphData(from urlString: String) async throws -> Data
 }
 
+extension InstagramGraphClientProtocol {
+    /// Fetches `url`, decodes the body as `Response`, and maps it with `transform`.
+    ///
+    /// A decoding failure is turned into ``InstagramGraphServiceError/decodingFailed(type:body:)``,
+    /// logged against `logURL`, and rethrown. An ``InstagramGraphServiceError`` thrown by `transform`
+    /// (for example when a 2xx body is missing an expected object) passes through unchanged, and a
+    /// fetch failure (network, cancellation, HTTP status, empty body) propagates as thrown — none of
+    /// those are reported as a decoding failure.
+    ///
+    /// `decoder` defaults to ``Foundation/JSONDecoder/instagram()`` for the post responses that carry
+    /// timestamps; a caller whose response has no dates passes a plain `JSONDecoder()`.
+    func fetchDecoding<Response: Decodable, Value>(
+        _ type: Response.Type,
+        from url: String,
+        logURL: String,
+        decoder: JSONDecoder = .instagram(),
+        transform: (Response) throws -> Value
+    ) async throws -> Value {
+        let data = try await fetchGraphData(from: url)
+        do {
+            return try transform(decoder.decode(Response.self, from: data))
+        } catch let error as InstagramGraphServiceError {
+            throw error
+        } catch {
+            let serviceError = instagramDecodingFailed(type: Response.self, data: data, underlying: error)
+            InstagramGraphLogger.logFailure(serviceError, url: logURL)
+            throw serviceError
+        }
+    }
+}
+
 final class InstagramGraphClient: InstagramGraphClientProtocol, Sendable {
     private let apiGraphVersion: String
     let session: any URLSessionDataFetching
