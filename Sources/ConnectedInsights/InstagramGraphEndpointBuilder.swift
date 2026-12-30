@@ -107,6 +107,24 @@ struct InstagramGraphEndpointBuilder: Sendable {
         ])
     }
 
+    /// The Facebook `/me/accounts` address used at setup to find the Instagram Business account
+    /// linked to one of the token's Pages. Unlike the Instagram-account addresses above it carries no
+    /// user-supplied value, so it assembles its query with `URLComponents` directly.
+    func meAccountsURL(facebookToken: String) -> String? {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = host
+        components.path = "/\(apiGraphVersion)/me/accounts"
+        components.queryItems = [
+            URLQueryItem(name: "fields", value: "id,name,instagram_business_account{id,username}"),
+            // Ask for up to 100 Pages in one response so an account linked beyond the default page
+            // size is still found; setup uses the first Page that has a linked Instagram account.
+            URLQueryItem(name: "limit", value: "100"),
+            URLQueryItem(name: "access_token", value: facebookToken),
+        ]
+        return components.url?.absoluteString
+    }
+
     private func url(path: String, queryItems: [(name: String, value: String)]) -> String? {
         var components = URLComponents()
         components.scheme = "https"

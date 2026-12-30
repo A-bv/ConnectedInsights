@@ -5,11 +5,11 @@ struct InstagramGraphResolvedAccount: Sendable {
 }
 
 final class InstagramGraphAccountResolver: Sendable {
-    private let apiGraphVersion: String
+    private let endpointBuilder: InstagramGraphEndpointBuilder
     private let client: any InstagramGraphClientProtocol
 
     init(apiGraphVersion: String = ConnectedInsightsConfiguration.production.graphAPIVersion) {
-        self.apiGraphVersion = apiGraphVersion
+        self.endpointBuilder = InstagramGraphEndpointBuilder(apiGraphVersion: apiGraphVersion)
         self.client = InstagramGraphClient(apiGraphVersion: apiGraphVersion)
     }
 
@@ -17,12 +17,12 @@ final class InstagramGraphAccountResolver: Sendable {
         apiGraphVersion: String = ConnectedInsightsConfiguration.production.graphAPIVersion,
         client: any InstagramGraphClientProtocol
     ) {
-        self.apiGraphVersion = apiGraphVersion
+        self.endpointBuilder = InstagramGraphEndpointBuilder(apiGraphVersion: apiGraphVersion)
         self.client = client
     }
 
     func resolveAccount(facebookToken: String) async throws -> InstagramGraphResolvedAccount {
-        guard let url = meAccountsURL(facebookToken: facebookToken) else {
+        guard let url = endpointBuilder.meAccountsURL(facebookToken: facebookToken) else {
             throw InstagramGraphServiceError.invalidURL("/me/accounts")
         }
 
@@ -40,21 +40,6 @@ final class InstagramGraphAccountResolver: Sendable {
             }
             return InstagramGraphResolvedAccount(instagramBusinessAccountId: instagramAccount.id)
         }
-    }
-
-    private func meAccountsURL(facebookToken: String) -> String? {
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = "graph.facebook.com"
-        components.path = "/\(apiGraphVersion)/me/accounts"
-        components.queryItems = [
-            URLQueryItem(name: "fields", value: "id,name,instagram_business_account{id,username}"),
-            // Ask for up to 100 Pages in one response so an account linked beyond the default page
-            // size is still found; setup uses the first Page that has a linked Instagram account.
-            URLQueryItem(name: "limit", value: "100"),
-            URLQueryItem(name: "access_token", value: facebookToken),
-        ]
-        return components.url?.absoluteString
     }
 }
 
