@@ -94,7 +94,7 @@ do {
 }
 ```
 
-A cancelled call throws `CancellationError`.
+A canceled call throws `CancellationError`.
 
 ## Credentials & security
 - **Storage:** the token and the account id stay in the device's Keychain, so `setup` runs only once. On iOS, they are never copied to another device.
