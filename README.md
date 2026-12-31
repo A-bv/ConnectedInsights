@@ -102,10 +102,6 @@ A canceled call throws `CancellationError`.
 - **Logs:** tokens are hidden.
 - **macOS:** the package uses the login keychain, so check the storage in your own Mac app.
 
-## Accessibility
-
-**Not graded.** This package has no screen.
-
 ## Architecture
 
 <p align="center">
